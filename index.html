@@ -71,34 +71,6 @@
     <button id="toast-close" type="button" class="text-zinc-300 hover:text-white text-xs font-medium cursor-pointer">Cerrar</button>
   </div>
 
-  <!-- VISTA 0: Pantalla de Configuración Firebase (solo si se despliega fuera de Canvas sin config) -->
-  <div id="firebase-config-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderSoft rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-sm space-y-5">
-      <div>
-        <p class="text-xs uppercase tracking-[0.14em] text-subtle font-medium">Conexión a la Nube</p>
-        <h1 class="font-editorial text-2xl font-medium text-charcoal mt-1">Configurar Proyecto de Firebase</h1>
-        <p class="text-sm text-muted mt-2 leading-relaxed">
-          Para sincronizar en tiempo real entre tu PC y celular y aislar tus datos por cuenta, pega aquí el objeto <code class="text-xs bg-cream px-1.5 py-0.5 rounded border border-borderSoft">firebaseConfig</code> de tu consola de Firebase.
-        </p>
-      </div>
-      <form id="firebase-config-form" class="space-y-4">
-        <div>
-          <label for="fb-config-input" class="block text-xs font-medium text-muted mb-1.5">Objeto JSON de configuración de Firebase</label>
-          <textarea
-            id="fb-config-input"
-            rows="6"
-            required
-            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
-            class="w-full rounded-xl border border-borderSoft bg-cream p-3 text-xs font-mono text-charcoal focus:outline-none focus:border-charcoal"
-          ></textarea>
-        </div>
-        <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-medium bg-charcoal text-white hover:opacity-95 transition-opacity cursor-pointer">
-          Conectar y continuar al inicio de sesión
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- VISTA 1: Pantalla de Inicio de Sesión / Registro -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md space-y-6">
@@ -196,9 +168,8 @@
           <span>Continuar con Google</span>
         </button>
 
-        <div class="pt-2 border-t border-borderLight flex items-center justify-between text-[11px] text-subtle">
-          <span>Tus registros son privados bajo tu cuenta</span>
-          <button id="btn-change-fb-config" type="button" class="hover:text-charcoal underline cursor-pointer">Config. Firebase</button>
+        <div class="pt-2 border-t border-borderLight text-center text-[11px] text-subtle">
+          <span>Tus registros son privados y se sincronizan bajo tu cuenta</span>
         </div>
       </div>
     </div>
@@ -669,7 +640,6 @@
       },
     };
 
-    // Horario semanal completo precargado (duración en minutos exactos)
     const DEFAULT_ACTIVITIES = [
       // LUNES
       { id: 'lun-1', day: 'Lunes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
@@ -755,12 +725,21 @@
       { id: 'dom-5', day: 'Domingo', timeRange: '11:30 a. m. – 10:30 p. m.', durationMinutes: 660, priority: 'LOW', title: 'Tarde y noche libres (descanso / jugar)', note: 'Domingo tarde y noche totalmente libres' },
     ];
 
-    const LOCAL_KEYS = {
-      GEMINI_KEY: 'cronograma_gemini_api_key_local_v2',
-      FB_CONFIG: 'cronograma_firebase_config_local_v2',
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDS2uUkM599mI4Z8X6a-HRbeBAxteo5fKc",
+      authDomain: "cronograma-semanal-bc959.firebaseapp.com",
+      projectId: "cronograma-semanal-bc959",
+      storageBucket: "cronograma-semanal-bc959.firebasestorage.app",
+      messagingSenderId: "87463321740",
+      appId: "1:87463321740:web:7b0c56047a7434f4e0dba9",
+      measurementId: "G-XGYXC8JDGQ"
     };
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'cronograma-joseph-app';
+    const LOCAL_KEYS = {
+      GEMINI_KEY: 'cronograma_gemini_api_key_local_v2',
+    };
+
+    const appId = 'cronograma-semanal-bc959';
 
     let firebaseApp = null;
     let auth = null;
@@ -770,16 +749,16 @@
 
     const state = {
       user: null,
-      authMode: 'login', // 'login' | 'register'
-      pendingInitMode: 'template', // 'template' | 'empty'
-      activeSection: 'confirm', // 'confirm' | 'stats' | 'ai'
+      authMode: 'login',
+      pendingInitMode: 'template',
+      activeSection: 'confirm',
       selectedDay: getCurrentSpanishDay(),
       selectedDateStr: getTodayISO(),
-      viewMode: 'day', // 'day' | 'week'
-      statsHorizon: 'week', // 'week' | 'month' | 'year'
+      viewMode: 'day',
+      statsHorizon: 'week',
       priorityFilter: 'ALL',
       activities: [],
-      logs: [], // [{ id, activityId, title, priority, dateStr, completedAt, minutesLogged, isPreaching, note }]
+      logs: [],
       geminiApiKey: localStorage.getItem(LOCAL_KEYS.GEMINI_KEY) || '',
     };
 
@@ -851,43 +830,20 @@
       }, 4000);
     }
 
-    // Obtener configuración de Firebase (desde entorno o guardada por el usuario)
-    function resolveFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        } catch {
-          return null;
-        }
-      }
-      const saved = localStorage.getItem(LOCAL_KEYS.FB_CONFIG);
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch {
-          return null;
-        }
-      }
-      return null;
-    }
-
     function showScreen(screenName) {
-      document.getElementById('firebase-config-screen').classList.add('hidden');
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.add('hidden');
 
-      if (screenName === 'config') {
-        document.getElementById('firebase-config-screen').classList.remove('hidden');
-      } else if (screenName === 'auth') {
+      if (screenName === 'auth') {
         document.getElementById('auth-screen').classList.remove('hidden');
       } else if (screenName === 'app') {
         document.getElementById('app-shell').classList.remove('hidden');
       }
     }
 
-    function initFirebaseServices(config) {
+    function initFirebaseServices() {
       try {
-        firebaseApp = initializeApp(config);
+        firebaseApp = initializeApp(FIREBASE_CONFIG);
         auth = getAuth(firebaseApp);
         db = getFirestore(firebaseApp);
 
@@ -908,12 +864,11 @@
           subscribeToUserCloudData(user.uid);
         });
       } catch (err) {
-        showScreen('config');
+        showScreen('auth');
         showToast(`Error al iniciar Firebase: ${err.message}`);
       }
     }
 
-    // Rutas privadas aisladas por usuario: artifacts/{appId}/users/{userId}/...
     function getUserScheduleDocRef(uid) {
       return doc(db, 'artifacts', appId, 'users', uid, 'schedule', 'weekly');
     }
@@ -978,7 +933,6 @@
           querySnap.forEach((d) => {
             items.push({ id: d.id, ...d.data() });
           });
-          // Ordenar en memoria del más reciente al más antiguo
           items.sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
           state.logs = items;
           setCloudSyncStatus(true, 'Sincronizado en la nube');
@@ -1031,10 +985,9 @@
       showToast(`Confirmada: ${activity.title}`);
     }
 
-    // Cálculo de estadísticas reales desde Firestore
     function getStartOfWeekISO(refDate = new Date()) {
       const d = new Date(refDate);
-      const day = d.getDay(); // 0=Dom, 1=Lun
+      const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       d.setHours(0, 0, 0, 0);
@@ -1095,7 +1048,6 @@
       };
     }
 
-    // Cálculo mensual de predicación: horas reales, gráfico diario y superávit/déficit
     function computePreachingMonthlyMetrics() {
       const now = new Date();
       const year = now.getFullYear();
@@ -1103,7 +1055,6 @@
       const todayDay = now.getDate();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      // Minutos programados por día de la semana en el cronograma actual
       const scheduledByDayName = {};
       for (const d of DAYS_ORDER) scheduledByDayName[d] = 0;
       for (const act of state.activities) {
@@ -1227,7 +1178,6 @@
       const plotW = width - padLeft - padRight;
       const plotH = height - padTop - padBottom;
 
-      // Líneas guía horizontales (en horas)
       ctx.strokeStyle = '#E3DFD7';
       ctx.fillStyle = '#707572';
       ctx.font = '10px Inter, sans-serif';
@@ -1251,21 +1201,18 @@
         const targetM = metrics.dailyTarget[i];
         const actualM = metrics.dailyActual[i];
 
-        // Barra sutil de meta programada
         if (targetM > 0) {
           const th = (targetM / maxMins) * plotH;
           ctx.fillStyle = '#E6DFD5';
           ctx.fillRect(x, padTop + plotH - th, barW, th);
         }
 
-        // Barra de horas reales en rojo terracota
         if (actualM > 0) {
           const ah = (actualM / maxMins) * plotH;
           ctx.fillStyle = '#9E3B33';
           ctx.fillRect(x, padTop + plotH - ah, barW, ah);
         }
 
-        // Etiquetas de días (cada 2 días o 1 si cabe)
         if (n <= 16 || (i + 1) % 2 === 1) {
           ctx.fillStyle = i + 1 === metrics.todayDay ? '#1F2421' : '#707572';
           ctx.fillText(String(i + 1), x, height - 6);
@@ -1313,7 +1260,6 @@
             : 'horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-charcoal cursor-pointer';
       });
 
-      // Desglose por actividad
       const mult = state.statsHorizon === 'month' ? 4.33 : state.statsHorizon === 'year' ? 52 : 1;
       const now = new Date();
       const startOfWeek = getStartOfWeekISO(now);
@@ -1379,7 +1325,6 @@
           .join('');
       }
 
-      // Historial de confirmaciones
       document.getElementById('history-count-badge').textContent = `${state.logs.length} registros`;
       const histEl = document.getElementById('confirmation-history-list');
       if (state.logs.length === 0) {
@@ -1592,7 +1537,6 @@
       )}`;
     }
 
-    // Modales
     function openActivityModal(activityToEdit = null, presetDay = null) {
       const modal = document.getElementById('modal-activity');
       if (activityToEdit) {
@@ -1644,7 +1588,6 @@
       modal.classList.remove('flex');
     }
 
-    // Gemini API para modificar horario directamente en Firestore
     async function applyGeminiInstruction(instruction) {
       if (!state.geminiApiKey) {
         showToast('Primero guarda tu clave de Gemini API.');
@@ -1772,23 +1715,6 @@
         document.getElementById('toast-banner').classList.add('hidden');
       });
 
-      // Configuración manual de Firebase
-      document.getElementById('firebase-config-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        try {
-          const parsed = JSON.parse(document.getElementById('fb-config-input').value.trim());
-          localStorage.setItem(LOCAL_KEYS.FB_CONFIG, JSON.stringify(parsed));
-          initFirebaseServices(parsed);
-        } catch {
-          showToast('El texto ingresado no es un JSON válido de Firebase.');
-        }
-      });
-
-      document.getElementById('btn-change-fb-config').addEventListener('click', () => {
-        showScreen('config');
-      });
-
-      // Pestañas Login / Registro
       const tabLogin = document.getElementById('tab-login');
       const tabRegister = document.getElementById('tab-register');
       const regOption = document.getElementById('register-template-option');
@@ -1849,7 +1775,6 @@
         if (auth) await signOut(auth);
       });
 
-      // Navegación de 3 secciones
       document.querySelectorAll('.nav-section-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeSection = btn.getAttribute('data-section');
@@ -1857,7 +1782,6 @@
         });
       });
 
-      // Fecha de registro en sección 1
       document.getElementById('confirm-date-picker').addEventListener('change', (e) => {
         if (!e.target.value) return;
         state.selectedDateStr = e.target.value;
@@ -1866,7 +1790,6 @@
         renderConfirmSection();
       });
 
-      // Días y vista semanal
       document.getElementById('day-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('.day-tab');
         if (!btn) return;
@@ -1879,7 +1802,6 @@
         renderConfirmSection();
       });
 
-      // Acciones dentro del cronograma
       document.getElementById('schedule-container').addEventListener('click', async (e) => {
         const toggleBtn = e.target.closest('[data-toggle-id]');
         if (toggleBtn) {
@@ -1912,7 +1834,6 @@
         }
       });
 
-      // Modal añadir / editar actividad
       document.getElementById('btn-open-add').addEventListener('click', () => openActivityModal(null, state.selectedDay));
       document.getElementById('btn-close-activity-modal').addEventListener('click', closeActivityModal);
       document.getElementById('btn-cancel-activity').addEventListener('click', closeActivityModal);
@@ -1951,7 +1872,6 @@
         showToast('Horario base cargado en tu cuenta.');
       });
 
-      // Modal Predicación
       document.getElementById('btn-quick-preaching').addEventListener('click', () => openPreachingModal(null, state.selectedDateStr));
       document.getElementById('btn-close-preaching-modal').addEventListener('click', closePreachingModal);
       document.getElementById('btn-cancel-preaching').addEventListener('click', closePreachingModal);
@@ -1982,7 +1902,6 @@
         showToast(`Predicación registrada: ${formatMinutes(totalMinutes)}`);
       });
 
-      // Estadísticas y eliminar registro del historial
       document.querySelectorAll('.horizon-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.statsHorizon = btn.getAttribute('data-horizon');
@@ -2003,7 +1922,6 @@
         showToast('Registro eliminado.');
       });
 
-      // Sección IA
       document.getElementById('btn-save-api-key').addEventListener('click', () => {
         const val = document.getElementById('gemini-api-key').value.trim();
         state.geminiApiKey = val;
@@ -2036,12 +1954,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       bindEvents();
-      const fbConfig = resolveFirebaseConfig();
-      if (fbConfig) {
-        initFirebaseServices(fbConfig);
-      } else {
-        showScreen('config');
-      }
+      initFirebaseServices();
     });
   </script>
 </body>
