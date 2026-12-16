@@ -476,4 +476,1462 @@
     <footer class="border-t border-borderSoft bg-surface mt-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-subtle">
         <span>Cronograma personal · Datos aislados por usuario en Firebase</span>
-        <span id
+        <span id="footer-summary" class="tabular-nums"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Añadir o Editar Actividad del Horario -->
+  <div id="modal-activity" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface border border-borderSoft rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-borderLight pb-3">
+        <h3 id="modal-activity-title" class="font-editorial text-xl font-medium text-charcoal">Nueva actividad</h3>
+        <button id="btn-close-activity-modal" type="button" class="text-subtle hover:text-charcoal p-1 cursor-pointer">Cerrar</button>
+      </div>
+
+      <form id="activity-form" class="space-y-4">
+        <input type="hidden" id="edit-activity-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="act-day" class="block text-xs font-medium text-muted mb-1">Día</label>
+            <select id="act-day" required class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal">
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label for="act-priority" class="block text-xs font-medium text-muted mb-1">Prioridad</label>
+            <select id="act-priority" required class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal">
+              <option value="HIGH">Alta · Espiritual</option>
+              <option value="MEDIUM_HIGH">Media-Alta · Desarrollo</option>
+              <option value="LOW">Baja · Libre / Descanso</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="act-time-range" class="block text-xs font-medium text-muted mb-1">Franja horaria</label>
+            <input id="act-time-range" type="text" required placeholder="Ej. 2:00 p. m. – 3:30 p. m." class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal" />
+          </div>
+          <div>
+            <label for="act-duration" class="block text-xs font-medium text-muted mb-1">Duración (minutos)</label>
+            <input id="act-duration" type="number" min="5" max="1440" required placeholder="Ej. 90" class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label for="act-title" class="block text-xs font-medium text-muted mb-1">Actividad</label>
+          <input id="act-title" type="text" required placeholder="Ej. Desarrollo de software, Predicación..." class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal" />
+        </div>
+
+        <div>
+          <label for="act-note" class="block text-xs font-medium text-muted mb-1">Enfoque o nota</label>
+          <input id="act-note" type="text" placeholder="Detalle breve" class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btn-cancel-activity" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-borderSoft text-muted hover:text-charcoal cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-charcoal text-white hover:opacity-95 cursor-pointer">Guardar en la nube</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Confirmación con Horas y Minutos (especialmente para Predicación) -->
+  <div id="modal-preaching" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface border border-borderSoft rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-borderLight pb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-terracotta font-semibold">Registro de Servicio</span>
+          <h3 id="modal-preaching-title" class="font-editorial text-xl font-medium text-charcoal">Confirmar Predicación</h3>
+        </div>
+        <button id="btn-close-preaching-modal" type="button" class="text-subtle hover:text-charcoal p-1 cursor-pointer">Cerrar</button>
+      </div>
+
+      <form id="preaching-form" class="space-y-4">
+        <input type="hidden" id="preaching-activity-id" />
+        <input type="hidden" id="preaching-activity-title" />
+
+        <div>
+          <label for="preaching-date" class="block text-xs font-medium text-muted mb-1">Fecha realizada</label>
+          <input id="preaching-date" type="date" required class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal tabular-nums" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="preaching-hours" class="block text-xs font-medium text-muted mb-1">Horas realizadas</label>
+            <input id="preaching-hours" type="number" min="0" max="24" required value="2" class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal tabular-nums" />
+          </div>
+          <div>
+            <label for="preaching-minutes" class="block text-xs font-medium text-muted mb-1">Minutos adicionales</label>
+            <input id="preaching-minutes" type="number" min="0" max="59" required value="0" class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label for="preaching-note" class="block text-xs font-medium text-muted mb-1">Observación (opcional)</label>
+          <input id="preaching-note" type="text" placeholder="Ej. Predicación de casa en casa / Exhibidor" class="w-full rounded-xl border border-borderSoft bg-cream px-3 py-2 text-sm text-charcoal" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btn-cancel-preaching" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-borderSoft text-muted hover:text-charcoal cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-terracotta text-white hover:opacity-95 cursor-pointer">Confirmar y guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const DAYS_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const MONTHLY_PREACHING_GOAL_HOURS = 55;
+
+    const PRIORITY_META = {
+      HIGH: {
+        shortLabel: 'Alta · Espiritual',
+        badgeClass: 'bg-[#FDF4F3] text-terracotta border-[#ECC8C5]',
+        barClass: 'bg-terracotta',
+      },
+      MEDIUM_HIGH: {
+        shortLabel: 'Media-Alta · Desarrollo',
+        badgeClass: 'bg-[#F2F6FA] text-slateBlue border-[#C6D6E5]',
+        barClass: 'bg-slateBlue',
+      },
+      LOW: {
+        shortLabel: 'Baja · Libre',
+        badgeClass: 'bg-[#F2F7F4] text-sage border-[#C5DDD0]',
+        barClass: 'bg-sage',
+      },
+    };
+
+    const DEFAULT_ACTIVITIES = [
+      // LUNES
+      { id: 'lun-1', day: 'Lunes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'lun-2', day: 'Lunes', timeRange: '7:30 a. m. – 8:30 a. m.', durationMinutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Transición y descanso matutino' },
+      { id: 'lun-3', day: 'Lunes', timeRange: '8:30 a. m. – 10:30 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Estudio personal', note: 'Estudio bíblico profundo' },
+      { id: 'lun-4', day: 'Lunes', timeRange: '10:30 a. m. – 12:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica y construcción de proyectos' },
+      { id: 'lun-5', day: 'Lunes', timeRange: '12:00 p. m. – 2:00 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'lun-6', day: 'Lunes', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Gramática, vocabulario y escucha' },
+      { id: 'lun-7', day: 'Lunes', timeRange: '3:30 p. m. – 5:00 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: 'Desconexión y recarga' },
+      { id: 'lun-8', day: 'Lunes', timeRange: '5:00 p. m. – 6:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Continuación de práctica / código' },
+      { id: 'lun-9', day: 'Lunes', timeRange: '6:30 p. m. – 7:30 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Descanso / Reposo', note: 'Pausa entre bloques' },
+      { id: 'lun-10', day: 'Lunes', timeRange: '7:30 p. m. – 8:30 p. m.', durationMinutes: 60, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Repaso y práctica activa' },
+      { id: 'lun-11', day: 'Lunes', timeRange: '8:30 p. m. – 10:30 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Tiempo libre', note: 'Cierre del día y descanso' },
+
+      // MARTES
+      { id: 'mar-1', day: 'Martes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'mar-2', day: 'Martes', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de salir' },
+      { id: 'mar-3', day: 'Martes', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (~2 h)' },
+      { id: 'mar-4', day: 'Martes', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo después de predicar' },
+      { id: 'mar-5', day: 'Martes', timeRange: '2:00 p. m. – 4:00 p. m.', durationMinutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión principal de programación' },
+      { id: 'mar-6', day: 'Martes', timeRange: '4:00 p. m. – 4:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto entre estudios' },
+      { id: 'mar-7', day: 'Martes', timeRange: '4:30 p. m. – 6:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Lecciones y práctica' },
+      { id: 'mar-8', day: 'Martes', timeRange: '6:00 p. m. – 7:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: 'Tiempo recreativo antes de estudiar' },
+      { id: 'mar-9', day: 'Martes', timeRange: '7:30 p. m. – 9:00 p. m.', durationMinutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: 'Preparar información y comentarios' },
+      { id: 'mar-10', day: 'Martes', timeRange: '9:00 p. m. – 10:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
+
+      // MIÉRCOLES
+      { id: 'mie-1', day: 'Miércoles', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'mie-2', day: 'Miércoles', timeRange: '7:30 a. m. – 8:30 a. m.', durationMinutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Inicio tranquilo del día' },
+      { id: 'mie-3', day: 'Miércoles', timeRange: '8:30 a. m. – 10:30 a. m.', durationMinutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión de código y lógica' },
+      { id: 'mie-4', day: 'Miércoles', timeRange: '10:30 a. m. – 11:00 a. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso breve entre materias' },
+      { id: 'mie-5', day: 'Miércoles', timeRange: '11:00 a. m. – 12:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Comprensión y vocabulario' },
+      { id: 'mie-6', day: 'Miércoles', timeRange: '12:30 p. m. – 2:30 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'mie-7', day: 'Miércoles', timeRange: '2:30 p. m. – 4:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica guiada / ejercicios' },
+      { id: 'mie-8', day: 'Miércoles', timeRange: '4:00 p. m. – 5:00 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Rato libre (jugar / descanso)', note: 'Pausa antes de la predicación' },
+      { id: 'mie-9', day: 'Miércoles', timeRange: '5:00 p. m. – 7:00 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Predicación de la tarde (~2 h)' },
+      { id: 'mie-10', day: 'Miércoles', timeRange: '7:00 p. m. – 7:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto' },
+      { id: 'mie-11', day: 'Miércoles', timeRange: '7:30 p. m. – 9:00 p. m.', durationMinutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: 'Preparar información y comentarios' },
+      { id: 'mie-12', day: 'Miércoles', timeRange: '9:00 p. m. – 10:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
+
+      // JUEVES
+      { id: 'jue-1', day: 'Jueves', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'jue-2', day: 'Jueves', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de predicar' },
+      { id: 'jue-3', day: 'Jueves', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (~2 h)' },
+      { id: 'jue-4', day: 'Jueves', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'jue-5', day: 'Jueves', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica de desarrollo' },
+      { id: 'jue-6', day: 'Jueves', timeRange: '3:30 p. m. – 4:00 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso breve' },
+      { id: 'jue-7', day: 'Jueves', timeRange: '4:00 p. m. – 5:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Estudio y repaso' },
+      { id: 'jue-8', day: 'Jueves', timeRange: '5:30 p. m. – 6:30 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Tiempo libre', note: 'Transición hacia la reunión' },
+      { id: 'jue-9', day: 'Jueves', timeRange: '6:30 p. m. – 8:30 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Reunión', note: 'Reunión de entre semana' },
+      { id: 'jue-10', day: 'Jueves', timeRange: '8:30 p. m. – 10:30 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso después de la reunión' },
+
+      // VIERNES
+      { id: 'vie-1', day: 'Viernes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'vie-2', day: 'Viernes', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de salir' },
+      { id: 'vie-3', day: 'Viernes', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo mañana (~2 h)' },
+      { id: 'vie-4', day: 'Viernes', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'vie-5', day: 'Viernes', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión de programación' },
+      { id: 'vie-6', day: 'Viernes', timeRange: '3:30 p. m. – 5:00 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Rato libre / Descanso', note: 'Pausa antes de predicar en la tarde' },
+      { id: 'vie-7', day: 'Viernes', timeRange: '5:00 p. m. – 7:00 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Predicación de la tarde (~2 h)' },
+      { id: 'vie-8', day: 'Viernes', timeRange: '7:00 p. m. – 7:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto' },
+      { id: 'vie-9', day: 'Viernes', timeRange: '7:30 p. m. – 9:00 p. m.', durationMinutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: 'Preparar reunión del fin de semana' },
+      { id: 'vie-10', day: 'Viernes', timeRange: '9:00 p. m. – 10:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
+
+      // SÁBADO
+      { id: 'sab-1', day: 'Sábado', timeRange: '7:00 a. m. – 9:00 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación (Exhibidor)', note: 'Turno en el exhibidor (2 h)' },
+      { id: 'sab-2', day: 'Sábado', timeRange: '9:00 a. m. – 9:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'sab-3', day: 'Sábado', timeRange: '9:30 a. m. – 10:30 a. m.', durationMinutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Descanso tras el exhibidor' },
+      { id: 'sab-4', day: 'Sábado', timeRange: '10:30 a. m. – 12:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica y consolidación semanal' },
+      { id: 'sab-5', day: 'Sábado', timeRange: '12:00 p. m. – 2:00 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'sab-6', day: 'Sábado', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Repaso semanal de inglés' },
+      { id: 'sab-7', day: 'Sábado', timeRange: '3:30 p. m. – 4:30 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Rato libre (jugar / descanso)', note: 'Recreación de tarde' },
+      { id: 'sab-8', day: 'Sábado', timeRange: '4:30 p. m. – 5:30 p. m.', durationMinutes: 60, priority: 'HIGH', title: 'Lectura o video/discurso de jw.org', note: 'Publicaciones, videos o discursos en jw.org' },
+      { id: 'sab-9', day: 'Sábado', timeRange: '5:30 p. m. – 6:30 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Tiempo libre', note: 'Transición hacia la reunión' },
+      { id: 'sab-10', day: 'Sábado', timeRange: '6:30 p. m. – 8:30 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Reunión', note: 'Reunión del fin de semana' },
+      { id: 'sab-11', day: 'Sábado', timeRange: '8:30 p. m. – 10:30 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
+
+      // DOMINGO
+      { id: 'dom-1', day: 'Domingo', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
+      { id: 'dom-2', day: 'Domingo', timeRange: '7:30 a. m. – 8:30 a. m.', durationMinutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Descanso matutino' },
+      { id: 'dom-3', day: 'Domingo', timeRange: '8:30 a. m. – 9:30 a. m.', durationMinutes: 60, priority: 'HIGH', title: 'Lectura o video/discurso de jw.org', note: 'Publicaciones, videos o discursos en jw.org' },
+      { id: 'dom-4', day: 'Domingo', timeRange: '9:30 a. m. – 11:30 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo dominical (120 min)' },
+      { id: 'dom-5', day: 'Domingo', timeRange: '11:30 a. m. – 10:30 p. m.', durationMinutes: 660, priority: 'LOW', title: 'Tarde y noche libres (descanso / jugar)', note: 'Domingo tarde y noche totalmente libres' },
+    ];
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDS2uUkM599mI4Z8X6a-HRbeBAxteo5fKc",
+      authDomain: "cronograma-semanal-bc959.firebaseapp.com",
+      projectId: "cronograma-semanal-bc959",
+      storageBucket: "cronograma-semanal-bc959.firebasestorage.app",
+      messagingSenderId: "87463321740",
+      appId: "1:87463321740:web:7b0c56047a7434f4e0dba9",
+      measurementId: "G-XGYXC8JDGQ"
+    };
+
+    const LOCAL_KEYS = {
+      GEMINI_KEY: 'cronograma_gemini_api_key_local_v2',
+    };
+
+    const appId = 'cronograma-semanal-bc959';
+
+    let firebaseApp = null;
+    let auth = null;
+    let db = null;
+    let unsubscribeSchedule = null;
+    let unsubscribeLogs = null;
+
+    const state = {
+      user: null,
+      authMode: 'login',
+      pendingInitMode: 'template',
+      activeSection: 'confirm',
+      selectedDay: getCurrentSpanishDay(),
+      selectedDateStr: getTodayISO(),
+      viewMode: 'day',
+      statsHorizon: 'week',
+      priorityFilter: 'ALL',
+      activities: [],
+      logs: [],
+      geminiApiKey: localStorage.getItem(LOCAL_KEYS.GEMINI_KEY) || '',
+    };
+
+    function getCurrentSpanishDay(date = new Date()) {
+      const map = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      return map[date.getDay()] || 'Lunes';
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatMinutes(mins) {
+      const total = Math.max(0, Math.round(Number(mins) || 0));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h} h`;
+      return `${h} h ${m} min`;
+    }
+
+    function formatDateTimeSpanish(isoString) {
+      try {
+        return new Intl.DateTimeFormat('es-CO', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date(isoString));
+      } catch {
+        return isoString;
+      }
+    }
+
+    function isPreachingActivity(title) {
+      const lower = String(title || '').toLowerCase();
+      return lower.includes('predicación') || lower.includes('predicacion') || lower.includes('exhibidor');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 4000);
+    }
+
+    function showScreen(screenName) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+
+      if (screenName === 'auth') {
+        document.getElementById('auth-screen').classList.remove('hidden');
+      } else if (screenName === 'app') {
+        document.getElementById('app-shell').classList.remove('hidden');
+      }
+    }
+
+    function initFirebaseServices() {
+      try {
+        firebaseApp = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(firebaseApp);
+        db = getFirestore(firebaseApp);
+
+        onAuthStateChanged(auth, async (user) => {
+          state.user = user || null;
+          if (!user) {
+            if (unsubscribeSchedule) unsubscribeSchedule();
+            if (unsubscribeLogs) unsubscribeLogs();
+            state.activities = [];
+            state.logs = [];
+            showScreen('auth');
+            return;
+          }
+
+          document.getElementById('active-user-email').textContent = user.email || user.displayName || user.uid;
+          showScreen('app');
+          await ensureUserScheduleInitialized(user.uid);
+          subscribeToUserCloudData(user.uid);
+        });
+      } catch (err) {
+        showScreen('auth');
+        showToast(`Error al iniciar Firebase: ${err.message}`);
+      }
+    }
+
+    function getUserScheduleDocRef(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'schedule', 'weekly');
+    }
+
+    function getUserLogsCollectionRef(uid) {
+      return collection(db, 'artifacts', appId, 'users', uid, 'confirmations');
+    }
+
+    async function ensureUserScheduleInitialized(uid) {
+      if (!uid) return;
+      try {
+        const ref = getUserScheduleDocRef(uid);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          const initialList = state.pendingInitMode === 'empty' ? [] : structuredClone(DEFAULT_ACTIVITIES);
+          await setDoc(ref, {
+            activities: initialList,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      } catch (err) {
+        console.error('Error inicializando horario en Firestore:', err);
+      }
+    }
+
+    function setCloudSyncStatus(synced, text) {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-text');
+      if (!dot || !label) return;
+      dot.className = synced ? 'w-2 h-2 rounded-full bg-sage' : 'w-2 h-2 rounded-full bg-amber-600';
+      label.textContent = text;
+    }
+
+    function subscribeToUserCloudData(uid) {
+      if (unsubscribeSchedule) unsubscribeSchedule();
+      if (unsubscribeLogs) unsubscribeLogs();
+
+      setCloudSyncStatus(false, 'Conectando...');
+
+      unsubscribeSchedule = onSnapshot(
+        getUserScheduleDocRef(uid),
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            state.activities = Array.isArray(data.activities) ? data.activities : [];
+          } else {
+            state.activities = [];
+          }
+          setCloudSyncStatus(true, 'Sincronizado en la nube');
+          renderAll();
+        },
+        (error) => {
+          console.error('Error suscripción horario:', error);
+          setCloudSyncStatus(false, 'Error de conexión');
+        }
+      );
+
+      unsubscribeLogs = onSnapshot(
+        getUserLogsCollectionRef(uid),
+        (querySnap) => {
+          const items = [];
+          querySnap.forEach((d) => {
+            items.push({ id: d.id, ...d.data() });
+          });
+          items.sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
+          state.logs = items;
+          setCloudSyncStatus(true, 'Sincronizado en la nube');
+          renderAll();
+        },
+        (error) => {
+          console.error('Error suscripción confirmaciones:', error);
+          setCloudSyncStatus(false, 'Error de conexión');
+        }
+      );
+    }
+
+    async function saveActivitiesToCloud(updatedActivities) {
+      if (!state.user) return;
+      setCloudSyncStatus(false, 'Guardando...');
+      await setDoc(getUserScheduleDocRef(state.user.uid), {
+        activities: updatedActivities,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    async function toggleActivityConfirmation(activity) {
+      if (!state.user) return;
+      const dateStr = state.selectedDateStr;
+      const existing = state.logs.find((l) => l.activityId === activity.id && l.dateStr === dateStr);
+
+      if (existing) {
+        setCloudSyncStatus(false, 'Actualizando...');
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'confirmations', existing.id));
+        showToast(`Confirmación retirada: ${activity.title}`);
+        return;
+      }
+
+      if (isPreachingActivity(activity.title)) {
+        openPreachingModal(activity, dateStr);
+        return;
+      }
+
+      setCloudSyncStatus(false, 'Guardando...');
+      await addDoc(getUserLogsCollectionRef(state.user.uid), {
+        activityId: activity.id,
+        title: activity.title,
+        priority: activity.priority,
+        dateStr,
+        completedAt: new Date().toISOString(),
+        minutesLogged: Number(activity.durationMinutes) || 0,
+        isPreaching: false,
+        note: activity.note || '',
+      });
+      showToast(`Confirmada: ${activity.title}`);
+    }
+
+    function getStartOfWeekISO(refDate = new Date()) {
+      const d = new Date(refDate);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function computeStatistics() {
+      const now = new Date();
+      const startOfWeek = getStartOfWeekISO(now);
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      const weeklyScheduledMins = state.activities.reduce((acc, a) => acc + (Number(a.durationMinutes) || 0), 0);
+      const monthlyScheduledMins = weeklyScheduledMins * 4.33;
+      const yearlyScheduledMins = weeklyScheduledMins * 52;
+
+      let weekDoneMins = 0;
+      let monthDoneMins = 0;
+      let yearDoneMins = 0;
+
+      for (const log of state.logs) {
+        const logDate = log.dateStr ? new Date(`${log.dateStr}T12:00:00`) : new Date(log.completedAt);
+        const mins = Number(log.minutesLogged) || 0;
+
+        if (logDate.getFullYear() === currentYear) {
+          yearDoneMins += mins;
+          if (logDate.getMonth() === currentMonth) {
+            monthDoneMins += mins;
+          }
+        }
+        if (logDate >= startOfWeek) {
+          weekDoneMins += mins;
+        }
+      }
+
+      return {
+        week: {
+          label: 'Semana Actual',
+          note: 'Desde el lunes de esta semana',
+          doneMins: weekDoneMins,
+          scheduledMins: weeklyScheduledMins,
+          pct: weeklyScheduledMins > 0 ? Math.min(100, (weekDoneMins / weeklyScheduledMins) * 100) : 0,
+        },
+        month: {
+          label: 'Mes Actual',
+          note: new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(now),
+          doneMins: monthDoneMins,
+          scheduledMins: monthlyScheduledMins,
+          pct: monthlyScheduledMins > 0 ? Math.min(100, (monthDoneMins / monthlyScheduledMins) * 100) : 0,
+        },
+        year: {
+          label: `Año ${currentYear}`,
+          note: 'Acumulado anual registrado',
+          doneMins: yearDoneMins,
+          scheduledMins: yearlyScheduledMins,
+          pct: yearlyScheduledMins > 0 ? Math.min(100, (yearDoneMins / yearlyScheduledMins) * 100) : 0,
+        },
+      };
+    }
+
+    function computePreachingMonthlyMetrics() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayDay = now.getDate();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const remainingDays = Math.max(1, daysInMonth - todayDay + 1);
+
+      const scheduledByDayName = {};
+      for (const d of DAYS_ORDER) scheduledByDayName[d] = 0;
+      for (const act of state.activities) {
+        if (isPreachingActivity(act.title)) {
+          scheduledByDayName[act.day] = (scheduledByDayName[act.day] || 0) + (Number(act.durationMinutes) || 0);
+        }
+      }
+
+      const dailyActual = Array(daysInMonth).fill(0);
+      const dailyTarget = Array(daysInMonth).fill(0);
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const dObj = new Date(year, month, dayNum);
+        const dayName = getCurrentSpanishDay(dObj);
+        dailyTarget[dayNum - 1] = scheduledByDayName[dayName] || 0;
+      }
+
+      let actualMonthMins = 0;
+      for (const log of state.logs) {
+        if (!log.isPreaching && !isPreachingActivity(log.title)) continue;
+        const dObj = log.dateStr ? new Date(`${log.dateStr}T12:00:00`) : new Date(log.completedAt);
+        if (dObj.getFullYear() === year && dObj.getMonth() === month) {
+          const idx = dObj.getDate() - 1;
+          const mins = Number(log.minutesLogged) || 0;
+          if (idx >= 0 && idx < daysInMonth) {
+            dailyActual[idx] += mins;
+          }
+          actualMonthMins += mins;
+        }
+      }
+
+      const totalMonthTargetMins = MONTHLY_PREACHING_GOAL_HOURS * 60;
+      const remainingMins = totalMonthTargetMins - actualMonthMins;
+      const neededPerRemainingDayMins = remainingMins > 0 ? remainingMins / remainingDays : 0;
+      const surplusMins = Math.max(0, actualMonthMins - totalMonthTargetMins);
+
+      return {
+        monthLabel: new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(now),
+        actualMonthMins,
+        totalMonthTargetMins,
+        remainingMins: Math.max(0, remainingMins),
+        neededPerRemainingDayMins,
+        surplusMins,
+        remainingDays,
+        dailyActual,
+        dailyTarget,
+        todayDay,
+      };
+    }
+
+    function renderPreachingModule() {
+      const m = computePreachingMonthlyMetrics();
+      document.getElementById('preaching-chart-month-label').textContent = m.monthLabel;
+
+      const hasSurplus = m.surplusMins > 0;
+      const goalCompleted = m.remainingMins === 0;
+
+      document.getElementById('preaching-kpi-grid').innerHTML = `
+        <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Realizado en el mes</span>
+          <p class="font-editorial text-2xl font-medium text-charcoal mt-1 tabular-nums">${formatMinutes(m.actualMonthMins)}</p>
+          <p class="text-xs text-subtle mt-1 tabular-nums">Meta mensual: ${formatMinutes(m.totalMonthTargetMins)}</p>
+        </div>
+
+        <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Te falta para la meta</span>
+          <p class="font-editorial text-2xl font-medium text-charcoal mt-1 tabular-nums">${formatMinutes(m.remainingMins)}</p>
+          <p class="text-xs text-subtle mt-1 tabular-nums">Quedan ${m.remainingDays} días en el mes</p>
+        </div>
+
+        <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-[0.14em] text-subtle font-medium">Superávit</span>
+          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${hasSurplus ? 'text-sage' : 'text-charcoal'}">
+            ${hasSurplus ? `+${formatMinutes(m.surplusMins)}` : '0 min'}
+          </p>
+          <p class="text-xs text-subtle mt-1">${hasSurplus ? 'Por encima de las 55 h' : 'Se activa al pasar las 55 h'}</p>
+        </div>
+
+        <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Por día hasta fin de mes</span>
+          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${goalCompleted ? 'text-sage' : 'text-terracotta'}">
+            ${goalCompleted ? 'Meta lista' : `${formatMinutes(m.neededPerRemainingDayMins)} / día`}
+          </p>
+          <p class="text-xs text-subtle mt-1">${goalCompleted ? 'Objetivo mensual alcanzado' : `Promedio en ${m.remainingDays} días restantes`}</p>
+        </div>
+      `;
+
+      drawPreachingCanvas(m);
+    }
+
+    function drawPreachingCanvas(metrics) {
+      const canvas = document.getElementById('preaching-canvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const width = parent.clientWidth - 24;
+      const height = parent.clientHeight - 24;
+      if (width <= 0 || height <= 0) return;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const n = metrics.dailyActual.length;
+      const maxMins = Math.max(180, ...metrics.dailyActual, ...metrics.dailyTarget);
+      const padLeft = 36;
+      const padBottom = 22;
+      const padTop = 10;
+      const padRight = 8;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      ctx.strokeStyle = '#E3DFD7';
+      ctx.fillStyle = '#707572';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.lineWidth = 1;
+
+      const maxHours = Math.ceil(maxMins / 60);
+      for (let h = 0; h <= maxHours; h++) {
+        const y = padTop + plotH - ((h * 60) / maxMins) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(`${h}h`, 4, y + 3);
+      }
+
+      const slotW = plotW / n;
+      const barW = Math.max(4, slotW * 0.56);
+
+      for (let i = 0; i < n; i++) {
+        const x = padLeft + i * slotW + (slotW - barW) / 2;
+        const targetM = metrics.dailyTarget[i];
+        const actualM = metrics.dailyActual[i];
+
+        if (targetM > 0) {
+          const th = (targetM / maxMins) * plotH;
+          ctx.fillStyle = '#E6DFD5';
+          ctx.fillRect(x, padTop + plotH - th, barW, th);
+        }
+
+        if (actualM > 0) {
+          const ah = (actualM / maxMins) * plotH;
+          ctx.fillStyle = '#9E3B33';
+          ctx.fillRect(x, padTop + plotH - ah, barW, ah);
+        }
+
+        if (n <= 16 || (i + 1) % 2 === 1) {
+          ctx.fillStyle = i + 1 === metrics.todayDay ? '#1F2421' : '#707572';
+          ctx.fillText(String(i + 1), x, height - 6);
+        }
+      }
+    }
+
+    function renderStatsSection() {
+      const stats = computeStatistics();
+      const cards = [
+        { key: 'week', ...stats.week },
+        { key: 'month', ...stats.month },
+        { key: 'year', ...stats.year },
+      ];
+
+      document.getElementById('period-cards-grid').innerHTML = cards
+        .map((c) => {
+          const active = state.statsHorizon === c.key;
+          return `
+            <article class="bg-surface rounded-2xl p-5 border ${active ? 'border-charcoal ring-1 ring-charcoal/10' : 'border-borderSoft'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs uppercase tracking-[0.12em] font-medium text-subtle">${c.label}</span>
+                  <p class="text-[11px] text-subtle mt-0.5 capitalize">${c.note}</p>
+                </div>
+                <span class="font-editorial text-2xl font-medium tabular-nums text-charcoal">${c.pct.toFixed(1)}%</span>
+              </div>
+              <div class="mt-3.5 h-2 w-full rounded-full bg-borderLight overflow-hidden">
+                <div class="h-full rounded-full bg-charcoal transition-all duration-300" style="width: ${c.pct}%"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-borderLight flex items-center justify-between text-xs tabular-nums">
+                <span class="text-subtle">Registrado: <strong class="text-charcoal font-semibold">${formatMinutes(c.doneMins)}</strong></span>
+                <span class="text-subtle">Meta: ${formatMinutes(c.scheduledMins)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.horizon-tab').forEach((btn) => {
+        const h = btn.getAttribute('data-horizon');
+        btn.className =
+          h === state.statsHorizon
+            ? 'horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-charcoal text-white cursor-pointer'
+            : 'horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-charcoal cursor-pointer';
+      });
+
+      const mult = state.statsHorizon === 'month' ? 4.33 : state.statsHorizon === 'year' ? 52 : 1;
+      const now = new Date();
+      const startOfWeek = getStartOfWeekISO(now);
+
+      const map = new Map();
+      for (const act of state.activities) {
+        const k = `${act.title.trim()}__${act.priority}`;
+        if (!map.has(k)) {
+          map.set(k, { title: act.title.trim(), priority: act.priority, scheduledMins: 0, doneMins: 0 });
+        }
+        map.get(k).scheduledMins += (Number(act.durationMinutes) || 0) * mult;
+      }
+
+      for (const log of state.logs) {
+        const dObj = log.dateStr ? new Date(`${log.dateStr}T12:00:00`) : new Date(log.completedAt);
+        const inHorizon =
+          state.statsHorizon === 'week'
+            ? dObj >= startOfWeek
+            : state.statsHorizon === 'month'
+            ? dObj.getFullYear() === now.getFullYear() && dObj.getMonth() === now.getMonth()
+            : dObj.getFullYear() === now.getFullYear();
+
+        if (!inHorizon) continue;
+        const k = `${String(log.title || '').trim()}__${log.priority || 'HIGH'}`;
+        if (!map.has(k)) {
+          map.set(k, { title: String(log.title || '').trim(), priority: log.priority || 'HIGH', scheduledMins: 0, doneMins: 0 });
+        }
+        map.get(k).doneMins += Number(log.minutesLogged) || 0;
+      }
+
+      const items = Array.from(map.values()).filter((it) =>
+        state.priorityFilter === 'ALL' ? true : it.priority === state.priorityFilter
+      );
+
+      const listEl = document.getElementById('activity-breakdown-list');
+      if (items.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-subtle col-span-2 py-3">No hay actividades registradas para este filtro.</p>`;
+      } else {
+        listEl.innerHTML = items
+          .map((it) => {
+            const pMeta = PRIORITY_META[it.priority] || PRIORITY_META.LOW;
+            const pct = it.scheduledMins > 0 ? Math.min(100, (it.doneMins / it.scheduledMins) * 100) : it.doneMins > 0 ? 100 : 0;
+            return `
+              <div class="py-2.5 border-b border-borderLight">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium border shrink-0 ${pMeta.badgeClass}">${pMeta.shortLabel}</span>
+                    <span class="text-sm font-medium text-charcoal truncate">${escapeHtml(it.title)}</span>
+                  </div>
+                  <span class="text-xs font-medium text-charcoal tabular-nums shrink-0">
+                    ${formatMinutes(it.doneMins)} <span class="text-subtle font-normal">/ ${formatMinutes(it.scheduledMins)}</span>
+                  </span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 h-1.5 rounded-full bg-borderLight overflow-hidden">
+                    <div class="h-full rounded-full ${pMeta.barClass}" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="text-[11px] text-subtle tabular-nums w-10 text-right">${pct.toFixed(0)}%</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('history-count-badge').textContent = `${state.logs.length} registros`;
+      const histEl = document.getElementById('confirmation-history-list');
+      if (state.logs.length === 0) {
+        histEl.innerHTML = `<p class="text-sm text-subtle py-4">Aún no has confirmado actividades en tu cuenta.</p>`;
+      } else {
+        histEl.innerHTML = state.logs
+          .slice(0, 40)
+          .map((log) => {
+            const pMeta = PRIORITY_META[log.priority] || PRIORITY_META.HIGH;
+            return `
+              <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-medium border ${pMeta.badgeClass}">${pMeta.shortLabel}</span>
+                    <span class="text-sm font-medium text-charcoal">${escapeHtml(log.title)}</span>
+                    <span class="text-xs font-semibold text-charcoal tabular-nums">(${formatMinutes(log.minutesLogged)})</span>
+                  </div>
+                  <p class="text-xs text-subtle tabular-nums">
+                    Fecha actividad: ${escapeHtml(log.dateStr || '')} · Confirmado: ${escapeHtml(formatDateTimeSpanish(log.completedAt))}
+                    ${log.note ? ` · ${escapeHtml(log.note)}` : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-delete-log-id="${log.id}"
+                  class="self-start sm:self-center text-xs text-subtle hover:text-terracotta px-2 py-1 rounded cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      renderPreachingModule();
+    }
+
+    function renderConfirmSection() {
+      const dayTabsEl = document.getElementById('day-tabs');
+      const toggleBtn = document.getElementById('btn-toggle-view');
+
+      if (state.viewMode === 'week') {
+        toggleBtn.textContent = 'Ver por día';
+        dayTabsEl.innerHTML = DAYS_ORDER.map((d) => {
+          const count = state.activities.filter((a) => a.day === d).length;
+          return `<span class="px-2.5 py-1.5 text-xs text-subtle">${d.slice(0, 3)} (${count})</span>`;
+        }).join('');
+      } else {
+        toggleBtn.textContent = 'Ver toda la semana';
+        dayTabsEl.innerHTML = DAYS_ORDER.map((d) => {
+          const active = d === state.selectedDay;
+          const dayActs = state.activities.filter((a) => a.day === d);
+          const doneCount = dayActs.filter((a) =>
+            state.logs.some((l) => l.activityId === a.id && l.dateStr === state.selectedDateStr)
+          ).length;
+          return `
+            <button
+              type="button"
+              data-day="${d}"
+              class="day-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                active ? 'bg-charcoal text-white' : 'text-muted hover:text-charcoal hover:bg-cream'
+              }"
+            >
+              ${d} <span class="opacity-75 tabular-nums">${doneCount}/${dayActs.length}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const daysToRender = state.viewMode === 'week' ? DAYS_ORDER : [state.selectedDay];
+      document.getElementById('schedule-container').innerHTML = daysToRender
+        .map((day) => {
+          const items = state.activities.filter((a) => a.day === day);
+          const totalMins = items.reduce((acc, a) => acc + (Number(a.durationMinutes) || 0), 0);
+
+          return `
+            <article class="bg-surface border border-borderSoft rounded-2xl overflow-hidden">
+              <div class="px-4 sm:px-6 py-4 border-b border-borderSoft bg-cream/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-editorial text-xl font-medium text-charcoal">${day}</h3>
+                  <p class="text-xs text-subtle mt-0.5 tabular-nums">${items.length} bloques · ${formatMinutes(totalMins)} programadas</p>
+                </div>
+                <button
+                  type="button"
+                  data-add-for-day="${day}"
+                  class="self-start sm:self-auto text-xs font-medium text-charcoal hover:underline cursor-pointer"
+                >
+                  + Añadir en ${day}
+                </button>
+              </div>
+
+              <div>
+                ${
+                  items.length === 0
+                    ? `<div class="p-6 text-sm text-subtle">No hay actividades programadas en ${day}.</div>`
+                    : items
+                        .map((act) => {
+                          const logEntry = state.logs.find(
+                            (l) => l.activityId === act.id && l.dateStr === state.selectedDateStr
+                          );
+                          const isDone = Boolean(logEntry);
+                          const pMeta = PRIORITY_META[act.priority] || PRIORITY_META.LOW;
+
+                          return `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-borderLight last:border-b-0 ${
+                              isDone ? 'bg-cream/60' : 'hover:bg-cream/30'
+                            }">
+                              <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+                                <button
+                                  type="button"
+                                  data-toggle-id="${act.id}"
+                                  aria-pressed="${isDone}"
+                                  class="mt-0.5 sm:mt-0 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                    isDone
+                                      ? 'bg-charcoal border-charcoal text-white'
+                                      : 'bg-surface border-zinc-400 hover:border-charcoal text-transparent'
+                                  }"
+                                >
+                                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                  </svg>
+                                </button>
+
+                                <div class="min-w-0 flex-1">
+                                  <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-medium text-muted tabular-nums">${escapeHtml(act.timeRange)}</span>
+                                    <span class="text-[11px] text-subtle tabular-nums">(${formatMinutes(act.durationMinutes)})</span>
+                                    <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium border ${pMeta.badgeClass}">${pMeta.shortLabel}</span>
+                                  </div>
+                                  <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+                                    <span class="text-sm sm:text-[15px] font-medium ${isDone ? 'line-through text-subtle' : 'text-charcoal'}">
+                                      ${escapeHtml(act.title)}
+                                    </span>
+                                    ${act.note ? `<span class="text-xs text-subtle">— ${escapeHtml(act.note)}</span>` : ''}
+                                  </div>
+                                  ${
+                                    isDone
+                                      ? `<p class="text-[11px] text-sage font-medium mt-1 tabular-nums">Confirmada el ${escapeHtml(
+                                          formatDateTimeSpanish(logEntry.completedAt)
+                                        )} · ${formatMinutes(logEntry.minutesLogged)}</p>`
+                                      : ''
+                                  }
+                                </div>
+                              </div>
+
+                              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                                <button type="button" data-edit-id="${act.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-charcoal hover:bg-surface border border-transparent hover:border-borderSoft cursor-pointer">
+                                  Editar
+                                </button>
+                                <button type="button" data-delete-id="${act.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-terracotta hover:bg-[#FDF4F3] cursor-pointer">
+                                  Quitar
+                                </button>
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderNavigationAndVisibility() {
+      document.querySelectorAll('.nav-section-btn').forEach((btn) => {
+        const sec = btn.getAttribute('data-section');
+        btn.className =
+          sec === state.activeSection
+            ? 'nav-section-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-charcoal text-white transition-colors cursor-pointer text-center'
+            : 'nav-section-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-charcoal transition-colors cursor-pointer text-center';
+      });
+
+      document.getElementById('section-confirm').classList.toggle('hidden', state.activeSection !== 'confirm');
+      document.getElementById('section-stats').classList.toggle('hidden', state.activeSection !== 'stats');
+      document.getElementById('section-ai').classList.toggle('hidden', state.activeSection !== 'ai');
+
+      const keyInput = document.getElementById('gemini-api-key');
+      const keyBadge = document.getElementById('gemini-key-badge');
+      if (state.geminiApiKey) {
+        keyBadge.textContent = 'Clave guardada';
+        keyBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-md bg-[#F2F7F4] border border-[#C5DDD0] text-sage font-medium';
+        if (keyInput && !keyInput.value) keyInput.value = state.geminiApiKey;
+      } else {
+        keyBadge.textContent = 'Sin clave';
+        keyBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-md bg-cream border border-borderSoft text-subtle';
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('current-date-label').textContent = new Intl.DateTimeFormat('es-CO', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date());
+
+      const datePicker = document.getElementById('confirm-date-picker');
+      if (datePicker && !datePicker.value) datePicker.value = state.selectedDateStr;
+
+      renderNavigationAndVisibility();
+      if (state.activeSection === 'confirm') renderConfirmSection();
+      if (state.activeSection === 'stats') renderStatsSection();
+
+      const stats = computeStatistics();
+      document.getElementById('footer-summary').textContent = `Semana: ${formatMinutes(stats.week.doneMins)} / ${formatMinutes(
+        stats.week.scheduledMins
+      )}`;
+    }
+
+    function openActivityModal(activityToEdit = null, presetDay = null) {
+      const modal = document.getElementById('modal-activity');
+      if (activityToEdit) {
+        document.getElementById('modal-activity-title').textContent = 'Editar actividad';
+        document.getElementById('edit-activity-id').value = activityToEdit.id;
+        document.getElementById('act-day').value = activityToEdit.day;
+        document.getElementById('act-priority').value = activityToEdit.priority;
+        document.getElementById('act-time-range').value = activityToEdit.timeRange;
+        document.getElementById('act-duration').value = activityToEdit.durationMinutes;
+        document.getElementById('act-title').value = activityToEdit.title;
+        document.getElementById('act-note').value = activityToEdit.note || '';
+      } else {
+        document.getElementById('modal-activity-title').textContent = 'Nueva actividad';
+        document.getElementById('edit-activity-id').value = '';
+        document.getElementById('act-day').value = presetDay || state.selectedDay || 'Lunes';
+        document.getElementById('act-priority').value = 'MEDIUM_HIGH';
+        document.getElementById('act-time-range').value = '';
+        document.getElementById('act-duration').value = '90';
+        document.getElementById('act-title').value = '';
+        document.getElementById('act-note').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById('modal-activity');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openPreachingModal(activity = null, dateStr = state.selectedDateStr) {
+      const modal = document.getElementById('modal-preaching');
+      const mins = activity ? Number(activity.durationMinutes) || 120 : 120;
+      document.getElementById('modal-preaching-title').textContent = activity ? `Confirmar: ${activity.title}` : 'Registrar Predicación';
+      document.getElementById('preaching-activity-id').value = activity ? activity.id : `manual-pred-${Date.now()}`;
+      document.getElementById('preaching-activity-title').value = activity ? activity.title : 'Predicación';
+      document.getElementById('preaching-date').value = dateStr;
+      document.getElementById('preaching-hours').value = Math.floor(mins / 60);
+      document.getElementById('preaching-minutes').value = mins % 60;
+      document.getElementById('preaching-note').value = activity?.note || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreachingModal() {
+      const modal = document.getElementById('modal-preaching');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function applyGeminiInstruction(instruction) {
+      if (!state.geminiApiKey) {
+        showToast('Primero guarda tu clave de Gemini API.');
+        return;
+      }
+      if (!state.user) return;
+
+      const btn = document.getElementById('btn-send-gemini');
+      const loading = document.getElementById('gemini-loading-text');
+      btn.disabled = true;
+      loading.classList.remove('hidden');
+
+      const systemPrompt = [
+        'Eres un asistente exacto para editar el cronograma semanal de actividades.',
+        'Recibes el arreglo JSON de actividades actuales (con durationMinutes en minutos) y una instrucción en español.',
+        'Devuelve EXCLUSIVAMENTE un objeto JSON con "summary" y "actions".',
+        'Operaciones válidas en "actions":',
+        '- {"type":"add","day":"Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo","timeRange":"...","durationMinutes":90,"priority":"HIGH|MEDIUM_HIGH|LOW","title":"...","note":"..."}',
+        '- {"type":"update","id":"id_existente","day":"...","timeRange":"...","durationMinutes":90,"priority":"HIGH|MEDIUM_HIGH|LOW","title":"...","note":"..."}',
+        '- {"type":"delete","id":"id_existente"}',
+      ].join('\n');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+        state.geminiApiKey
+      )}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: JSON.stringify({ instruction, activities: state.activities }) }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  summary: { type: 'STRING' },
+                  actions: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        type: { type: 'STRING' },
+                        id: { type: 'STRING' },
+                        day: { type: 'STRING' },
+                        timeRange: { type: 'STRING' },
+                        durationMinutes: { type: 'NUMBER' },
+                        priority: { type: 'STRING' },
+                        title: { type: 'STRING' },
+                        note: { type: 'STRING' },
+                      },
+                      required: ['type'],
+                    },
+                  },
+                },
+                required: ['summary', 'actions'],
+              },
+            },
+          }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `Error HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(raw);
+        let nextList = [...state.activities];
+
+        for (const a of parsed.actions || []) {
+          if (a.type === 'add') {
+            nextList.push({
+              id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              day: DAYS_ORDER.includes(a.day) ? a.day : state.selectedDay,
+              timeRange: a.timeRange || 'Por definir',
+              durationMinutes: Number(a.durationMinutes) > 0 ? Number(a.durationMinutes) : 60,
+              priority: ['HIGH', 'MEDIUM_HIGH', 'LOW'].includes(a.priority) ? a.priority : 'MEDIUM_HIGH',
+              title: a.title || 'Nueva actividad',
+              note: a.note || '',
+            });
+          } else if (a.type === 'update' && a.id) {
+            nextList = nextList.map((item) =>
+              item.id === a.id
+                ? {
+                    ...item,
+                    day: a.day && DAYS_ORDER.includes(a.day) ? a.day : item.day,
+                    timeRange: a.timeRange ?? item.timeRange,
+                    durationMinutes: Number(a.durationMinutes) > 0 ? Number(a.durationMinutes) : item.durationMinutes,
+                    priority: ['HIGH', 'MEDIUM_HIGH', 'LOW'].includes(a.priority) ? a.priority : item.priority,
+                    title: a.title ?? item.title,
+                    note: a.note ?? item.note,
+                  }
+                : item
+            );
+          } else if (a.type === 'delete' && a.id) {
+            nextList = nextList.filter((item) => item.id !== a.id);
+          }
+        }
+
+        await saveActivitiesToCloud(nextList);
+
+        const logEl = document.getElementById('gemini-log');
+        const card = document.createElement('div');
+        card.className = 'bg-cream border border-borderSoft rounded-xl p-3.5 text-xs space-y-1';
+        card.innerHTML = `<div class="font-semibold text-charcoal">Cambio sincronizado en la nube</div><p class="text-muted">${escapeHtml(
+          parsed.summary || 'Horario actualizado.'
+        )}</p>`;
+        logEl.prepend(card);
+        showToast('Horario actualizado en la nube.');
+      } catch (err) {
+        showToast(`Error con Gemini: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-banner').classList.add('hidden');
+      });
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const regOption = document.getElementById('register-template-option');
+      const authSubmitBtn = document.getElementById('btn-auth-submit');
+
+      tabLogin.addEventListener('click', () => {
+        state.authMode = 'login';
+        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium bg-surface text-charcoal shadow-xs transition-all cursor-pointer';
+        tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-charcoal transition-all cursor-pointer';
+        regOption.classList.add('hidden');
+        authSubmitBtn.textContent = 'Entrar a mi espacio';
+      });
+
+      tabRegister.addEventListener('click', () => {
+        state.authMode = 'register';
+        tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium bg-surface text-charcoal shadow-xs transition-all cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-charcoal transition-all cursor-pointer';
+        regOption.classList.remove('hidden');
+        authSubmitBtn.textContent = 'Crear mi cuenta privada';
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const errEl = document.getElementById('auth-error-msg');
+        errEl.classList.add('hidden');
+
+        try {
+          if (state.authMode === 'register') {
+            const selectedInit = document.querySelector('input[name="init-mode"]:checked')?.value || 'template';
+            state.pendingInitMode = selectedInit;
+            await createUserWithEmailAndPassword(auth, email, password);
+          } else {
+            state.pendingInitMode = 'template';
+            await signInWithEmailAndPassword(auth, email, password);
+          }
+        } catch (err) {
+          errEl.textContent = `No se pudo autenticar: ${err.message}`;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-google-login').addEventListener('click', async () => {
+        const errEl = document.getElementById('auth-error-msg');
+        errEl.classList.add('hidden');
+        try {
+          state.pendingInitMode = 'template';
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          errEl.textContent = `No se pudo iniciar con Google: ${err.message}`;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', async () => {
+        if (auth) await signOut(auth);
+      });
+
+      document.querySelectorAll('.nav-section-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeSection = btn.getAttribute('data-section');
+          renderAll();
+        });
+      });
+
+      document.getElementById('confirm-date-picker').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.selectedDateStr = e.target.value;
+        const dObj = new Date(`${state.selectedDateStr}T12:00:00`);
+        state.selectedDay = getCurrentSpanishDay(dObj);
+        renderConfirmSection();
+      });
+
+      document.getElementById('day-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.day-tab');
+        if (!btn) return;
+        state.selectedDay = btn.getAttribute('data-day');
+        renderConfirmSection();
+      });
+
+      document.getElementById('btn-toggle-view').addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'day' ? 'week' : 'day';
+        renderConfirmSection();
+      });
+
+      document.getElementById('schedule-container').addEventListener('click', async (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-id]');
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute('data-toggle-id');
+          const act = state.activities.find((a) => a.id === id);
+          if (act) await toggleActivityConfirmation(act);
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit-id');
+          const act = state.activities.find((a) => a.id === id);
+          if (act) openActivityModal(act);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete-id');
+          const next = state.activities.filter((a) => a.id !== id);
+          await saveActivitiesToCloud(next);
+          showToast('Actividad eliminada en la nube.');
+          return;
+        }
+
+        const addDayBtn = e.target.closest('[data-add-for-day]');
+        if (addDayBtn) {
+          openActivityModal(null, addDayBtn.getAttribute('data-add-for-day'));
+        }
+      });
+
+      document.getElementById('btn-open-add').addEventListener('click', () => openActivityModal(null, state.selectedDay));
+      document.getElementById('btn-close-activity-modal').addEventListener('click', closeActivityModal);
+      document.getElementById('btn-cancel-activity').addEventListener('click', closeActivityModal);
+
+      document.getElementById('activity-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-activity-id').value.trim();
+        const day = document.getElementById('act-day').value;
+        const priority = document.getElementById('act-priority').value;
+        const timeRange = document.getElementById('act-time-range').value.trim();
+        const durationMinutes = parseInt(document.getElementById('act-duration').value, 10);
+        const title = document.getElementById('act-title').value.trim();
+        const note = document.getElementById('act-note').value.trim();
+
+        let next = [...state.activities];
+        if (editId) {
+          next = next.map((a) => (a.id === editId ? { ...a, day, priority, timeRange, durationMinutes, title, note } : a));
+        } else {
+          next.push({
+            id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            day,
+            priority,
+            timeRange,
+            durationMinutes,
+            title,
+            note,
+          });
+        }
+        await saveActivitiesToCloud(next);
+        closeActivityModal();
+        showToast('Horario sincronizado en la nube.');
+      });
+
+      document.getElementById('btn-load-template').addEventListener('click', async () => {
+        await saveActivitiesToCloud(structuredClone(DEFAULT_ACTIVITIES));
+        showToast('Horario base actualizado cargado en tu cuenta.');
+      });
+
+      document.getElementById('btn-quick-preaching').addEventListener('click', () => openPreachingModal(null, state.selectedDateStr));
+      document.getElementById('btn-close-preaching-modal').addEventListener('click', closePreachingModal);
+      document.getElementById('btn-cancel-preaching').addEventListener('click', closePreachingModal);
+
+      document.getElementById('preaching-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.user) return;
+        const activityId = document.getElementById('preaching-activity-id').value;
+        const title = document.getElementById('preaching-activity-title').value;
+        const dateStr = document.getElementById('preaching-date').value;
+        const hours = parseInt(document.getElementById('preaching-hours').value, 10) || 0;
+        const minutes = parseInt(document.getElementById('preaching-minutes').value, 10) || 0;
+        const note = document.getElementById('preaching-note').value.trim();
+        const totalMinutes = hours * 60 + minutes;
+
+        setCloudSyncStatus(false, 'Guardando...');
+        await addDoc(getUserLogsCollectionRef(state.user.uid), {
+          activityId,
+          title,
+          priority: 'HIGH',
+          dateStr,
+          completedAt: new Date().toISOString(),
+          minutesLogged: totalMinutes,
+          isPreaching: true,
+          note,
+        });
+        closePreachingModal();
+        showToast(`Predicación registrada: ${formatMinutes(totalMinutes)}`);
+      });
+
+      document.querySelectorAll('.horizon-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.statsHorizon = btn.getAttribute('data-horizon');
+          renderStatsSection();
+        });
+      });
+
+      document.getElementById('filter-priority').addEventListener('change', (e) => {
+        state.priorityFilter = e.target.value;
+        renderStatsSection();
+      });
+
+      document.getElementById('confirmation-history-list').addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('[data-delete-log-id]');
+        if (!delBtn || !state.user) return;
+        const logId = delBtn.getAttribute('data-delete-log-id');
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'confirmations', logId));
+        showToast('Registro eliminado.');
+      });
+
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const val = document.getElementById('gemini-api-key').value.trim();
+        state.geminiApiKey = val;
+        localStorage.setItem(LOCAL_KEYS.GEMINI_KEY, val);
+        renderNavigationAndVisibility();
+        showToast(val ? 'Clave de Gemini guardada localmente.' : 'Clave eliminada.');
+      });
+
+      document.querySelectorAll('.sample-prompt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('gemini-prompt-input').value = btn.getAttribute('data-sample-prompt');
+        });
+      });
+
+      document.getElementById('gemini-command-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('gemini-prompt-input');
+        const text = input.value.trim();
+        if (!text) return;
+        await applyGeminiInstruction(text);
+        input.value = '';
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeSection === 'stats' && state.user) {
+          drawPreachingCanvas(computePreachingMonthlyMetrics());
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      initFirebaseServices();
+    });
+  </script>
+</body>
+</html>
