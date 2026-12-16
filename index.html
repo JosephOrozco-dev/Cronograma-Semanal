@@ -1038,12 +1038,15 @@
       };
     }
 
+  const MONTHLY_PREACHING_GOAL_HOURS = 55;
+
     function computePreachingMonthlyMetrics() {
       const now = new Date();
       const year = now.getFullYear();
       const month = now.getMonth();
       const todayDay = now.getDate();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const remainingDays = Math.max(1, daysInMonth - todayDay + 1);
 
       const scheduledByDayName = {};
       for (const d of DAYS_ORDER) scheduledByDayName[d] = 0;
@@ -1055,9 +1058,6 @@
 
       const dailyActual = Array(daysInMonth).fill(0);
       const dailyTarget = Array(daysInMonth).fill(0);
-
-      const totalMonthTargetMins = MONTHLY_PREACHING_GOAL_HOURS * 60;
-      const targetToDateMins = Math.round((totalMonthTargetMins / daysInMonth) * todayDay);
 
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
         const dObj = new Date(year, month, dayNum);
@@ -1079,16 +1079,19 @@
         }
       }
 
-      const balanceMins = actualMonthMins - targetToDateMins;
-      const dailyBalanceAvg = todayDay > 0 ? balanceMins / todayDay : 0;
+      const totalMonthTargetMins = MONTHLY_PREACHING_GOAL_HOURS * 60;
+      const remainingMins = totalMonthTargetMins - actualMonthMins;
+      const neededPerRemainingDayMins = remainingMins > 0 ? remainingMins / remainingDays : 0;
+      const surplusMins = Math.max(0, actualMonthMins - totalMonthTargetMins);
 
       return {
         monthLabel: new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(now),
         actualMonthMins,
-        targetToDateMins,
         totalMonthTargetMins,
-        balanceMins,
-        dailyBalanceAvg,
+        remainingMins: Math.max(0, remainingMins),
+        neededPerRemainingDayMins,
+        surplusMins,
+        remainingDays,
         dailyActual,
         dailyTarget,
         todayDay,
@@ -1099,10 +1102,8 @@
       const m = computePreachingMonthlyMetrics();
       document.getElementById('preaching-chart-month-label').textContent = m.monthLabel;
 
-      const isSurplus = m.balanceMins >= 0;
-      const balanceBadgeClass = isSurplus
-        ? 'text-sage bg-[#F2F7F4] border-[#C5DDD0]'
-        : 'text-terracotta bg-[#FDF4F3] border-[#ECC8C5]';
+      const hasSurplus = m.surplusMins > 0;
+      const goalCompleted = m.remainingMins === 0;
 
       document.getElementById('preaching-kpi-grid').innerHTML = `
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
@@ -1112,33 +1113,30 @@
         </div>
 
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
-          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Meta esperada hasta hoy</span>
-          <p class="font-editorial text-2xl font-medium text-charcoal mt-1 tabular-nums">${formatMinutes(m.targetToDateMins)}</p>
-          <p class="text-xs text-subtle mt-1 tabular-nums">Corte al día ${m.todayDay} del mes</p>
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Te falta para la meta</span>
+          <p class="font-editorial text-2xl font-medium text-charcoal mt-1 tabular-nums">${formatMinutes(m.remainingMins)}</p>
+          <p class="text-xs text-subtle mt-1 tabular-nums">Quedan ${m.remainingDays} días en el mes</p>
         </div>
 
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
-          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Balance acumulado</span>
-          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${isSurplus ? 'text-sage' : 'text-terracotta'}">
-            ${formatSignedMinutes(m.balanceMins)}
+          <span class="text-[11px] uppercase tracking-[0.14em] text-subtle font-medium">Superávit</span>
+          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${hasSurplus ? 'text-sage' : 'text-charcoal'}">
+            ${hasSurplus ? `+${formatMinutes(m.surplusMins)}` : '0 min'}
           </p>
-          <span class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded border font-medium ${balanceBadgeClass}">
-            ${isSurplus ? 'Superávit acumulado' : 'Déficit acumulado'}
-          </span>
+          <p class="text-xs text-subtle mt-1">${hasSurplus ? 'Por encima de las 55 h' : 'Se activa al pasar las 55 h'}</p>
         </div>
 
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
-          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Superávit / Déficit diario</span>
-          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${m.dailyBalanceAvg >= 0 ? 'text-sage' : 'text-terracotta'}">
-            ${formatSignedMinutes(m.dailyBalanceAvg)} / día
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Por día hasta fin de mes</span>
+          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${goalCompleted ? 'text-sage' : 'text-terracotta'}">
+            ${goalCompleted ? 'Meta lista' : `${formatMinutes(m.neededPerRemainingDayMins)} / día`}
           </p>
-          <p class="text-xs text-subtle mt-1">Ritmo diario frente a meta de ${MONTHLY_PREACHING_GOAL_HOURS} h</p>
+          <p class="text-xs text-subtle mt-1">${goalCompleted ? 'Objetivo mensual alcanzado' : `Promedio en ${m.remainingDays} días restantes`}</p>
         </div>
       `;
 
       drawPreachingCanvas(m);
     }
-
     function drawPreachingCanvas(metrics) {
       const canvas = document.getElementById('preaching-canvas');
       if (!canvas) return;
