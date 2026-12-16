@@ -177,7 +177,6 @@
 
   <!-- VISTA 2: Aplicación Principal Autenticada -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- CORRECCIÓN MÓVIL: static en móviles (< 768px) y sticky solo desde md: (md:sticky) -->
     <header class="border-b border-borderSoft bg-surface md:sticky md:top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
@@ -192,7 +191,6 @@
             </h1>
           </div>
 
-          <!-- Cuenta activa, estado de nube y cierre de sesión -->
           <div class="flex flex-wrap items-center gap-2 sm:gap-3">
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream border border-borderSoft text-xs">
               <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-sage"></span>
@@ -211,7 +209,6 @@
           </div>
         </div>
 
-        <!-- Navegación de 3 secciones -->
         <nav aria-label="Secciones principales" class="mt-4 pt-3 border-t border-borderLight flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="grid grid-cols-3 sm:inline-flex gap-1.5 bg-cream p-1 rounded-xl border border-borderSoft">
             <button
@@ -237,7 +234,6 @@
             </button>
           </div>
 
-          <!-- Leyenda sobria de prioridades -->
           <div class="flex flex-wrap items-center gap-2 text-[11px]">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FDF4F3] text-terracotta border border-[#ECC8C5] font-medium">
               <span class="w-2 h-2 rounded-full bg-terracotta"></span>
@@ -295,7 +291,6 @@
           </div>
         </div>
 
-        <!-- Selector de días + alternar vista -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="day-tabs" class="flex flex-wrap gap-1.5 bg-surface border border-borderSoft p-1 rounded-xl"></div>
           <button
@@ -307,7 +302,6 @@
           </button>
         </div>
 
-        <!-- Lista de bloques del día o semana -->
         <div id="schedule-container" class="space-y-6"></div>
       </section>
 
@@ -334,16 +328,15 @@
           </div>
         </div>
 
-        <!-- Tarjetas de Semana / Mes / Año -->
         <div id="period-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
         <!-- Módulo dedicado de Predicación -->
         <div class="bg-surface border border-borderSoft rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderLight pb-4">
             <div>
-              <span class="text-[11px] uppercase tracking-[0.14em] text-terracotta font-semibold">Servicio del Campo</span>
+              <span class="text-[11px] uppercase tracking-[0.14em] text-terracotta font-semibold">Servicio del Campo · Meta 55 h</span>
               <h3 class="font-editorial text-xl font-medium text-charcoal mt-0.5">Balance Mensual de Predicación</h3>
-              <p class="text-xs text-subtle mt-0.5">Comparación entre horas reales registradas y horas meta programadas hasta hoy en el mes</p>
+              <p class="text-xs text-subtle mt-0.5">Comparación entre horas reales registradas y tu meta mensual de 55 horas hasta hoy</p>
             </div>
             <button
               id="btn-quick-preaching"
@@ -367,7 +360,6 @@
           </div>
         </div>
 
-        <!-- Desglose por disciplina y actividad -->
         <div class="bg-surface border border-borderSoft rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderLight pb-3.5">
             <div>
@@ -384,7 +376,6 @@
           <div id="activity-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
         </div>
 
-        <!-- Historial reciente de confirmaciones -->
         <div class="bg-surface border border-borderSoft rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-borderLight pb-3.5">
             <div>
@@ -410,7 +401,6 @@
             </p>
           </div>
 
-          <!-- Clave API local -->
           <div class="bg-surface border border-borderSoft rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <label for="gemini-api-key" class="text-xs font-semibold text-charcoal">Clave de Gemini API (guardada solo en este navegador)</label>
@@ -436,7 +426,6 @@
             </p>
           </div>
 
-          <!-- Instrucciones rápidas -->
           <div class="bg-surface border border-borderSoft rounded-2xl p-5 space-y-4">
             <div class="space-y-2">
               <span class="text-xs font-medium text-muted">Ejemplos de instrucciones:</span>
@@ -621,6 +610,7 @@
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     const DAYS_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const MONTHLY_PREACHING_GOAL_HOURS = 55;
 
     const PRIORITY_META = {
       HIGH: {
@@ -657,8 +647,8 @@
       // MARTES
       { id: 'mar-1', day: 'Martes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
       { id: 'mar-2', day: 'Martes', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de salir' },
-      { id: 'mar-3', day: 'Martes', timeRange: '8:50 a. m. – 11:30 a. m.', durationMinutes: 160, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (160 min)' },
-      { id: 'mar-4', day: 'Martes', timeRange: '11:30 a. m. – 2:00 p. m.', durationMinutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo después de predicar' },
+      { id: 'mar-3', day: 'Martes', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (~2 h)' },
+      { id: 'mar-4', day: 'Martes', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo después de predicar' },
       { id: 'mar-5', day: 'Martes', timeRange: '2:00 p. m. – 4:00 p. m.', durationMinutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión principal de programación' },
       { id: 'mar-6', day: 'Martes', timeRange: '4:00 p. m. – 4:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto entre estudios' },
       { id: 'mar-7', day: 'Martes', timeRange: '4:30 p. m. – 6:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Lecciones y práctica' },
@@ -675,7 +665,7 @@
       { id: 'mie-6', day: 'Miércoles', timeRange: '12:30 p. m. – 2:30 p. m.', durationMinutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
       { id: 'mie-7', day: 'Miércoles', timeRange: '2:30 p. m. – 4:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica guiada / ejercicios' },
       { id: 'mie-8', day: 'Miércoles', timeRange: '4:00 p. m. – 5:00 p. m.', durationMinutes: 60, priority: 'LOW', title: 'Rato libre (jugar / descanso)', note: 'Pausa antes de la predicación' },
-      { id: 'mie-9', day: 'Miércoles', timeRange: '5:00 p. m. – 7:00 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Predicación de la tarde (120 min)' },
+      { id: 'mie-9', day: 'Miércoles', timeRange: '5:00 p. m. – 7:00 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Predicación de la tarde (~2 h)' },
       { id: 'mie-10', day: 'Miércoles', timeRange: '7:00 p. m. – 7:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto' },
       { id: 'mie-11', day: 'Miércoles', timeRange: '7:30 p. m. – 9:00 p. m.', durationMinutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: 'Preparar información y comentarios' },
       { id: 'mie-12', day: 'Miércoles', timeRange: '9:00 p. m. – 10:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
@@ -683,8 +673,8 @@
       // JUEVES
       { id: 'jue-1', day: 'Jueves', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
       { id: 'jue-2', day: 'Jueves', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de predicar' },
-      { id: 'jue-3', day: 'Jueves', timeRange: '8:50 a. m. – 11:30 a. m.', durationMinutes: 160, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (160 min)' },
-      { id: 'jue-4', day: 'Jueves', timeRange: '11:30 a. m. – 2:00 p. m.', durationMinutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'jue-3', day: 'Jueves', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (~2 h)' },
+      { id: 'jue-4', day: 'Jueves', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
       { id: 'jue-5', day: 'Jueves', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica de desarrollo' },
       { id: 'jue-6', day: 'Jueves', timeRange: '3:30 p. m. – 4:00 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso breve' },
       { id: 'jue-7', day: 'Jueves', timeRange: '4:00 p. m. – 5:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Estudio y repaso' },
@@ -695,17 +685,17 @@
       // VIERNES
       { id: 'vie-1', day: 'Viernes', timeRange: '7:00 a. m. – 7:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
       { id: 'vie-2', day: 'Viernes', timeRange: '7:30 a. m. – 8:50 a. m.', durationMinutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Margen antes de salir' },
-      { id: 'vie-3', day: 'Viernes', timeRange: '8:50 a. m. – 11:30 a. m.', durationMinutes: 160, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo (160 min)' },
-      { id: 'vie-4', day: 'Viernes', timeRange: '11:30 a. m. – 2:00 p. m.', durationMinutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
-      { id: 'vie-5', day: 'Viernes', timeRange: '2:00 p. m. – 4:00 p. m.', durationMinutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión de programación' },
-      { id: 'vie-6', day: 'Viernes', timeRange: '4:00 p. m. – 4:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto entre materias' },
-      { id: 'vie-7', day: 'Viernes', timeRange: '4:30 p. m. – 6:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: 'Práctica de inglés' },
-      { id: 'vie-8', day: 'Viernes', timeRange: '6:00 p. m. – 7:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: 'Tiempo recreativo' },
+      { id: 'vie-3', day: 'Viernes', timeRange: '8:50 a. m. – 10:50 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Servicio del campo mañana (~2 h)' },
+      { id: 'vie-4', day: 'Viernes', timeRange: '10:50 a. m. – 2:00 p. m.', durationMinutes: 190, priority: 'LOW', title: 'Descanso / Reposo', note: 'Reposo del mediodía' },
+      { id: 'vie-5', day: 'Viernes', timeRange: '2:00 p. m. – 3:30 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Sesión de programación' },
+      { id: 'vie-6', day: 'Viernes', timeRange: '3:30 p. m. – 5:00 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Rato libre / Descanso', note: 'Pausa antes de predicar en la tarde' },
+      { id: 'vie-7', day: 'Viernes', timeRange: '5:00 p. m. – 7:00 p. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación', note: 'Predicación de la tarde (~2 h)' },
+      { id: 'vie-8', day: 'Viernes', timeRange: '7:00 p. m. – 7:30 p. m.', durationMinutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: 'Descanso corto' },
       { id: 'vie-9', day: 'Viernes', timeRange: '7:30 p. m. – 9:00 p. m.', durationMinutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: 'Preparar reunión del fin de semana' },
       { id: 'vie-10', day: 'Viernes', timeRange: '9:00 p. m. – 10:30 p. m.', durationMinutes: 90, priority: 'LOW', title: 'Tiempo libre', note: 'Descanso nocturno' },
 
       // SÁBADO
-      { id: 'sab-1', day: 'Sábado', timeRange: '7:00 a. m. – 9:00 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación (Exhibidor)', note: 'Turno en el exhibidor (120 min)' },
+      { id: 'sab-1', day: 'Sábado', timeRange: '7:00 a. m. – 9:00 a. m.', durationMinutes: 120, priority: 'HIGH', title: 'Predicación (Exhibidor)', note: 'Turno en el exhibidor (2 h)' },
       { id: 'sab-2', day: 'Sábado', timeRange: '9:00 a. m. – 9:30 a. m.', durationMinutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: 'Lectura diaria y oración' },
       { id: 'sab-3', day: 'Sábado', timeRange: '9:30 a. m. – 10:30 a. m.', durationMinutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: 'Descanso tras el exhibidor' },
       { id: 'sab-4', day: 'Sábado', timeRange: '10:30 a. m. – 12:00 p. m.', durationMinutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: 'Práctica y consolidación semanal' },
@@ -1066,18 +1056,13 @@
       const dailyActual = Array(daysInMonth).fill(0);
       const dailyTarget = Array(daysInMonth).fill(0);
 
-      let targetToDateMins = 0;
-      let totalMonthTargetMins = 0;
+      const totalMonthTargetMins = MONTHLY_PREACHING_GOAL_HOURS * 60;
+      const targetToDateMins = Math.round((totalMonthTargetMins / daysInMonth) * todayDay);
 
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
         const dObj = new Date(year, month, dayNum);
         const dayName = getCurrentSpanishDay(dObj);
-        const targetMins = scheduledByDayName[dayName] || 0;
-        dailyTarget[dayNum - 1] = targetMins;
-        totalMonthTargetMins += targetMins;
-        if (dayNum <= todayDay) {
-          targetToDateMins += targetMins;
-        }
+        dailyTarget[dayNum - 1] = scheduledByDayName[dayName] || 0;
       }
 
       let actualMonthMins = 0;
@@ -1123,7 +1108,7 @@
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
           <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Realizado en el mes</span>
           <p class="font-editorial text-2xl font-medium text-charcoal mt-1 tabular-nums">${formatMinutes(m.actualMonthMins)}</p>
-          <p class="text-xs text-subtle mt-1 tabular-nums">Meta total del mes: ${formatMinutes(m.totalMonthTargetMins)}</p>
+          <p class="text-xs text-subtle mt-1 tabular-nums">Meta mensual: ${formatMinutes(m.totalMonthTargetMins)}</p>
         </div>
 
         <div class="bg-cream/70 border border-borderLight rounded-xl p-4">
@@ -1147,7 +1132,7 @@
           <p class="font-editorial text-2xl font-medium mt-1 tabular-nums ${m.dailyBalanceAvg >= 0 ? 'text-sage' : 'text-terracotta'}">
             ${formatSignedMinutes(m.dailyBalanceAvg)} / día
           </p>
-          <p class="text-xs text-subtle mt-1">Promedio diario frente al plan</p>
+          <p class="text-xs text-subtle mt-1">Ritmo diario frente a meta de ${MONTHLY_PREACHING_GOAL_HOURS} h</p>
         </div>
       `;
 
@@ -1869,7 +1854,7 @@
 
       document.getElementById('btn-load-template').addEventListener('click', async () => {
         await saveActivitiesToCloud(structuredClone(DEFAULT_ACTIVITIES));
-        showToast('Horario base cargado en tu cuenta.');
+        showToast('Horario base actualizado cargado en tu cuenta.');
       });
 
       document.getElementById('btn-quick-preaching').addEventListener('click', () => openPreachingModal(null, state.selectedDateStr));
