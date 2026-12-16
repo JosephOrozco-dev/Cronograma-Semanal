@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma y Disciplina — Joseph</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            alabaster: '#F6F4EF',
+            surface: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#4B5563',
+            subtle: '#6B7280',
+            rule: '#E3DFD7',
+            ruleSoft: '#EEEAE2',
+            terracotta: '#9E3B33',
+            terracottaBg: '#FBEAE8',
+            terracottaBorder: '#E8C4C0',
+            slateBlue: '#234E70',
+            slateBlueBg: '#EBF2F7',
+            slateBlueBorder: '#C6D9E8',
+            sage: '#2D5A43',
+            sageBg: '#EAF3EE',
+            sageBorder: '#C5DFD0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #F6F4EF;
+      color: #18181B;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F4EF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4CFC4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AFA2;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-alabaster text-ink selection:bg-slateBlue selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Encabezado editorial con toque cromático sobrio -->
+    <header class="border-b border-rule bg-surface/95 backdrop-blur-sm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 text-xs uppercase tracking-[0.14em] text-subtle font-medium">
+              <span class="text-slateBlue font-semibold">Registro de Disciplina y Constancia</span>
+              <span class="text-rule">|</span>
+              <span id="current-date-label" class="tabular-nums"></span>
+            </div>
+            <h1 class="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-ink mt-1">
+              Cronograma y Progreso de Joseph
+            </h1>
+          </div>
+
+          <!-- Acciones rápidas de gestión y respaldo -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-open-add"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slateBlue text-white hover:bg-[#1C3E59] transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Nueva actividad</span>
+            </button>
+
+            <button
+              id="btn-open-preaching"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-terracottaBg text-terracotta border border-terracottaBorder hover:bg-[#F6DCD8] transition-colors cursor-pointer"
+            >
+              <span>Registrar predicación</span>
+            </button>
+
+            <button
+              id="btn-export-json"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-surface text-muted hover:text-ink border border-rule hover:bg-alabaster transition-colors cursor-pointer"
+              title="Exportar base de datos en JSON"
+            >
+              <span>Exportar</span>
+            </button>
+
+            <label
+              for="import-json-input"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-surface text-muted hover:text-ink border border-rule hover:bg-alabaster transition-colors cursor-pointer"
+              title="Importar respaldo JSON"
+            >
+              <span>Importar</span>
+              <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+            </label>
+
+            <button
+              id="btn-reset-schedule"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink border border-transparent hover:border-rule hover:bg-surface transition-colors cursor-pointer"
+              title="Restaurar cronograma base"
+            >
+              <span>Restaurar base</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navegación principal de 3 secciones -->
+        <nav class="mt-4 pt-3 border-t border-ruleSoft flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" aria-label="Secciones principales">
+          <div class="inline-flex flex-wrap gap-1.5 bg-alabaster border border-rule p-1 rounded-xl" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              data-section="confirmacion"
+              aria-selected="true"
+              class="section-nav-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-ink text-white cursor-pointer"
+            >
+              1. Confirmación de Actividades
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-section="estadisticas"
+              aria-selected="false"
+              class="section-nav-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer"
+            >
+              2. Estadísticas y Predicación
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-section="ia"
+              aria-selected="false"
+              class="section-nav-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer"
+            >
+              <span>3. Asistente IA</span>
+              <span id="nav-gemini-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+            </button>
+          </div>
+
+          <!-- Leyenda sobria de prioridades -->
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-terracottaBg text-terracotta border border-terracottaBorder font-medium">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              Alta · Espiritual
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slateBlueBg text-slateBlue border border-slateBlueBorder font-medium">
+              <span class="w-2 h-2 rounded-full bg-slateBlue"></span>
+              Media-Alta · Software / Inglés
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sageBg text-sage border border-sageBorder font-medium">
+              <span class="w-2 h-2 rounded-full bg-sage"></span>
+              Libre · Descanso / Pausa
+            </span>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Notificación discreta -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-md bg-ink text-white px-4 py-3 rounded-xl shadow-lg border border-zinc-700 text-sm items-center justify-between gap-3">
+      <span id="toast-message"></span>
+      <button id="toast-close" type="button" class="text-zinc-400 hover:text-white text-xs font-medium cursor-pointer">Cerrar</button>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- SECCIÓN 1: CONFIRMACIÓN DE ACTIVIDADES -->
+      <section id="section-confirmacion" class="space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.14em] text-slateBlue font-semibold">Sección 01 · Ejecución Diaria (7:00 a. m. – 10:30 p. m.)</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-ink mt-0.5">
+              Confirmación de Actividades y Registro de Fecha y Hora
+            </h2>
+          </div>
+
+          <!-- Selector de día + vista semanal -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="day-tabs" class="flex flex-wrap gap-1 bg-surface border border-rule p-1 rounded-xl"></div>
+            <button
+              id="btn-toggle-view"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-surface border border-rule text-ink hover:bg-alabaster transition-colors cursor-pointer"
+            >
+              Ver toda la semana
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Cronograma del día o de la semana -->
+          <div id="schedule-container" class="xl:col-span-8 space-y-6"></div>
+
+          <!-- Bitácora reciente de confirmaciones con fecha y hora exactas -->
+          <aside class="xl:col-span-4 bg-surface border border-rule rounded-2xl overflow-hidden xl:sticky xl:top-32">
+            <div class="px-5 py-4 border-b border-rule bg-alabaster/60 flex items-center justify-between">
+              <div>
+                <h3 class="font-editorial text-lg font-medium text-ink">Bitácora de Confirmaciones</h3>
+                <p class="text-xs text-subtle mt-0.5">Fecha y hora exactas guardadas en base de datos</p>
+              </div>
+              <span id="log-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-md bg-slateBlueBg text-slateBlue border border-slateBlueBorder tabular-nums">
+                0 registros
+              </span>
+            </div>
+
+            <div id="confirmation-history-list" class="divide-y divide-ruleSoft max-h-[540px] overflow-y-auto"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: ESTADÍSTICAS Y PREDICACIÓN -->
+      <section id="section-estadisticas" class="hidden space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.14em] text-slateBlue font-semibold">Sección 02 · Métricas Reales de Base de Datos</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-ink mt-0.5">
+              Estadísticas Semanales, Mensuales, Anuales y Predicación
+            </h2>
+          </div>
+
+          <!-- Selector de horizonte para desglose de actividades -->
+          <div class="inline-flex rounded-xl bg-surface border border-rule p-1 self-start sm:self-auto" role="tablist" aria-label="Horizonte de estadísticas">
+            <button
+              type="button"
+              data-horizon="week"
+              class="horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slateBlue text-white cursor-pointer"
+            >
+              Semana
+            </button>
+            <button
+              type="button"
+              data-horizon="month"
+              class="horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer"
+            >
+              Mes
+            </button>
+            <button
+              type="button"
+              data-horizon="year"
+              class="horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer"
+            >
+              Año
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas resumen Semanal, Mensual y Anual -->
+        <div id="period-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Resumen de disciplinas principales (Software, Inglés, Espiritual) -->
+        <div id="disciplines-summary-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Módulo dedicado a Predicación: Gráfico mensual + Déficit / Superávit diario -->
+        <div class="bg-surface border border-rule rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-ruleSoft">
+            <div>
+              <span class="text-xs uppercase tracking-[0.12em] font-semibold text-terracotta">Servicio de Predicación</span>
+              <h3 class="font-editorial text-xl font-medium text-ink mt-0.5">
+                Horas Realizadas en el Mes y Balance Diario (Superávit / Déficit)
+              </h3>
+              <p class="text-xs text-subtle mt-0.5">
+                Compara las horas reales anotadas en predicación con el horario previsto por día de la semana
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="preaching-month-select" class="text-xs text-subtle">Mes:</label>
+              <input
+                id="preaching-month-select"
+                type="month"
+                class="text-xs bg-alabaster border border-rule rounded-lg px-3 py-1.5 text-ink tabular-nums focus:outline-none focus:border-slateBlue cursor-pointer"
+              />
+              <button
+                id="btn-open-preaching-2"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-terracotta text-white hover:bg-[#822E27] transition-colors cursor-pointer"
+              >
+                + Anotar horas de predicación
+              </button>
+            </div>
+          </div>
+
+          <!-- KPIs de Predicación del mes -->
+          <div id="preaching-month-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <!-- Gráfico en Canvas + Tabla de superávit/déficit por día -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 bg-alabaster/70 border border-ruleSoft rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="text-sm font-semibold text-ink">Gráfico de Horas de Predicación — Mes Seleccionado</h4>
+                  <p class="text-xs text-subtle">Horas realizadas vs. horas programadas en el mes</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px]">
+                  <span class="inline-flex items-center gap-1.5 text-terracotta font-medium">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-terracotta"></span>
+                    Realizadas
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-slateBlue font-medium">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-slateBlue/40 border border-slateBlue"></span>
+                    Programadas
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-64">
+                <canvas id="preaching-chart-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Cálculo de déficit o superávit por día de la semana -->
+            <div class="lg:col-span-5 bg-alabaster/70 border border-ruleSoft rounded-2xl p-4 sm:p-5 space-y-3">
+              <div>
+                <h4 class="text-sm font-semibold text-ink">Déficit o Superávit por Día de la Semana</h4>
+                <p class="text-xs text-subtle">Diferencia entre horas realizadas y horas previstas del cronograma</p>
+              </div>
+              <div id="daily-preaching-balance-list" class="divide-y divide-rule"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose general por actividad -->
+        <div class="bg-surface border border-rule rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-ruleSoft">
+            <div>
+              <h3 id="breakdown-title" class="text-base font-semibold text-ink">
+                Desglose por Actividad — Semana
+              </h3>
+              <p id="breakdown-subtitle" class="text-xs text-subtle mt-0.5">
+                Horas confirmadas en base de datos frente a horas programadas
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="filter-priority" class="text-xs text-subtle">Filtrar:</label>
+              <select
+                id="filter-priority"
+                class="text-xs bg-alabaster border border-rule rounded-lg px-2.5 py-1.5 text-ink focus:outline-none focus:border-slateBlue cursor-pointer"
+              >
+                <option value="ALL">Todas las prioridades</option>
+                <option value="HIGH">Alta (Espiritual)</option>
+                <option value="MEDIUM_HIGH">Media-Alta (Software / Inglés)</option>
+                <option value="LOW">Libre (Descanso / Pausa)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="activity-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"></div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: ASISTENTE IA (GEMINI API) -->
+      <section id="section-ia" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.14em] text-slateBlue font-semibold">Sección 03 · Conexión Directa con Gemini API</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-ink mt-0.5">
+              Asistente IA para Modificar Horarios y Actividades
+            </h2>
+          </div>
+          <span id="ia-connection-status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-surface border border-rule text-muted self-start sm:self-auto">
+            <span id="ia-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+            <span id="ia-status-label">API Key pendiente</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Configuración de API y ejemplos -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-surface border border-rule rounded-2xl p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-semibold text-ink">Configuración de Gemini API</h3>
+                <p class="text-xs text-subtle mt-1 leading-relaxed">
+                  La clave se guarda únicamente en el almacenamiento local de tu navegador para realizar las peticiones directas a Gemini.
+                </p>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="gemini-api-key" class="block text-xs font-medium text-muted">Clave de API (Gemini API Key)</label>
+                <div class="flex gap-2">
+                  <input
+                    id="gemini-api-key"
+                    type="password"
+                    placeholder="AIza..."
+                    class="flex-1 rounded-xl border border-rule bg-alabaster px-3 py-2 text-xs text-ink focus:outline-none focus:border-slateBlue"
+                  />
+                  <button
+                    id="btn-save-api-key"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slateBlue text-white hover:bg-[#1C3E59] transition-colors cursor-pointer"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="gemini-model-select" class="block text-xs font-medium text-muted">Modelo de Gemini</label>
+                <select
+                  id="gemini-model-select"
+                  class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-xs text-ink focus:outline-none focus:border-slateBlue cursor-pointer"
+                >
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado)</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-surface border border-rule rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm font-semibold text-ink">Instrucciones rápidas de ejemplo</h3>
+              <p class="text-xs text-subtle">Haz clic en cualquier ejemplo para cargarlo y enviarlo:</p>
+              <div class="space-y-2">
+                <button
+                  type="button"
+                  data-sample-prompt="Cambia Estudio de inglés del lunes de 2:00 p. m. – 3:30 p. m. a 2:00 p. m. – 3:00 p. m. con duración de 1 hora (60 min)."
+                  class="sample-prompt w-full text-left text-xs p-3 rounded-xl bg-alabaster border border-rule hover:border-slateBlue text-muted hover:text-ink transition-colors cursor-pointer"
+                >
+                  Ajustar duración de Estudio de inglés del lunes a 1 hora
+                </button>
+                <button
+                  type="button"
+                  data-sample-prompt="Añade el jueves de 5:30 p. m. – 6:30 p. m. (1 hora, 60 min), prioridad Media-Alta, la actividad Desarrollo de software con nota Práctica de código."
+                  class="sample-prompt w-full text-left text-xs p-3 rounded-xl bg-alabaster border border-rule hover:border-slateBlue text-muted hover:text-ink transition-colors cursor-pointer"
+                >
+                  Añadir bloque de Desarrollo de software el jueves
+                </button>
+                <button
+                  type="button"
+                  data-sample-prompt="Elimina la actividad de las 8:30 p. m. – 10:30 p. m. del lunes."
+                  class="sample-prompt w-full text-left text-xs p-3 rounded-xl bg-alabaster border border-rule hover:border-slateBlue text-muted hover:text-ink transition-colors cursor-pointer"
+                >
+                  Eliminar bloque nocturno del lunes
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consola de edición en vivo con Gemini -->
+          <div class="lg:col-span-7 bg-surface border border-rule rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-rule bg-alabaster/60">
+              <h3 class="font-editorial text-lg font-medium text-ink">Comando de Edición Directa</h3>
+              <p class="text-xs text-subtle mt-0.5">
+                Los cambios aprobados se aplican de inmediato sobre el cronograma, la base de datos y las estadísticas
+              </p>
+            </div>
+
+            <div id="gemini-log" class="p-5 space-y-3 min-h-[260px] max-h-[420px] overflow-y-auto flex-1 bg-alabaster/30">
+              <div class="text-xs text-muted bg-surface border border-rule rounded-xl p-4 leading-relaxed">
+                Indica qué ajuste quieres realizar en el horario de Joseph. Por ejemplo: mover un bloque, cambiar su hora o duración, añadir una actividad o quitarla.
+              </div>
+            </div>
+
+            <form id="gemini-command-form" class="p-4 sm:p-5 border-t border-rule bg-surface space-y-3">
+              <textarea
+                id="gemini-prompt-input"
+                rows="3"
+                required
+                placeholder="Escribe tu instrucción para modificar el horario..."
+                class="w-full rounded-xl border border-rule bg-alabaster px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-slateBlue resize-none"
+              ></textarea>
+              <div class="flex items-center justify-between gap-3">
+                <span id="gemini-loading-text" class="text-xs text-slateBlue font-medium hidden">
+                  Procesando con Gemini y actualizando cronograma...
+                </span>
+                <button
+                  id="btn-send-gemini"
+                  type="submit"
+                  class="ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-ink text-white hover:bg-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <span>Aplicar cambios al horario</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página sobrio -->
+    <footer class="border-t border-rule bg-surface mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-subtle">
+        <span>Cronograma estructurado de Joseph · Almacenamiento local persistente</span>
+        <span id="footer-summary" class="tabular-nums"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Confirmar actividad con fecha y hora exactas (o tiempo de predicación) -->
+  <div id="modal-confirm" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+    <div class="bg-surface border border-rule rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-ruleSoft pb-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-slateBlue">Registro de Cumplimiento</span>
+          <h3 id="confirm-modal-title" class="font-editorial text-xl font-medium text-ink mt-0.5">Confirmar actividad</h3>
+        </div>
+        <button id="btn-close-confirm-modal" type="button" class="text-subtle hover:text-ink p-1 rounded-lg cursor-pointer" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="confirm-form" class="space-y-4">
+        <input type="hidden" id="confirm-activity-id" />
+
+        <div class="bg-alabaster border border-ruleSoft rounded-xl p-3.5 text-xs space-y-1">
+          <div id="confirm-act-name" class="font-semibold text-sm text-ink"></div>
+          <div id="confirm-act-meta" class="text-subtle tabular-nums"></div>
+        </div>
+
+        <div>
+          <label for="confirm-datetime" class="block text-xs font-medium text-muted mb-1">Fecha y hora en que se realizó</label>
+          <input
+            id="confirm-datetime"
+            type="datetime-local"
+            required
+            class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-slateBlue"
+          />
+        </div>
+
+        <!-- Bloque especial para Predicación (y Exhibidor) -->
+        <div id="preaching-extra-fields" class="hidden bg-terracottaBg/60 border border-terracottaBorder rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-terracotta">Tiempo realizado de predicación</span>
+            <span id="preaching-scheduled-hint" class="text-[11px] text-muted tabular-nums"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="preaching-hours" class="block text-xs font-medium text-muted mb-1">Horas</label>
+              <input
+                id="preaching-hours"
+                type="number"
+                min="0"
+                max="15"
+                step="1"
+                value="2"
+                class="w-full rounded-xl border border-rule bg-surface px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-terracotta"
+              />
+            </div>
+            <div>
+              <label for="preaching-minutes" class="block text-xs font-medium text-muted mb-1">Minutos</label>
+              <input
+                id="preaching-minutes"
+                type="number"
+                min="0"
+                max="59"
+                step="1"
+                value="40"
+                class="w-full rounded-xl border border-rule bg-surface px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-terracotta"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="confirm-note" class="block text-xs font-medium text-muted mb-1">Nota de registro (opcional)</label>
+          <input
+            id="confirm-note"
+            type="text"
+            placeholder="Ej. Revisitas, estudio o avance del bloque"
+            class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            id="btn-cancel-confirm"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-alabaster transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slateBlue text-white hover:bg-[#1C3E59] transition-colors cursor-pointer"
+          >
+            Guardar confirmación
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Registro rápido de horas de Predicación en cualquier fecha -->
+  <div id="modal-preaching-quick" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+    <div class="bg-surface border border-rule rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-ruleSoft pb-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-terracotta">Predicación</span>
+          <h3 class="font-editorial text-xl font-medium text-ink mt-0.5">Anotar Tiempo de Predicación</h3>
+        </div>
+        <button id="btn-close-preaching-quick" type="button" class="text-subtle hover:text-ink p-1 rounded-lg cursor-pointer" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="preaching-quick-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pq-date" class="block text-xs font-medium text-muted mb-1">Fecha realizada</label>
+            <input
+              id="pq-date"
+              type="date"
+              required
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-terracotta"
+            />
+          </div>
+          <div>
+            <label for="pq-day" class="block text-xs font-medium text-muted mb-1">Día de referencia</label>
+            <select
+              id="pq-day"
+              required
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta"
+            >
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="pq-hours" class="block text-xs font-medium text-muted mb-1">Horas realizadas</label>
+            <input
+              id="pq-hours"
+              type="number"
+              min="0"
+              max="15"
+              step="1"
+              value="2"
+              required
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-terracotta"
+            />
+          </div>
+          <div>
+            <label for="pq-minutes" class="block text-xs font-medium text-muted mb-1">Minutos realizados</label>
+            <input
+              id="pq-minutes"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              value="40"
+              required
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-terracotta"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="pq-note" class="block text-xs font-medium text-muted mb-1">Nota (opcional)</label>
+          <input
+            id="pq-note"
+            type="text"
+            placeholder="Ej. Predicación de la mañana o exhibidor"
+            class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-terracotta"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            id="btn-cancel-preaching-quick"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-alabaster transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-terracotta text-white hover:bg-[#822E27] transition-colors cursor-pointer"
+          >
+            Guardar tiempo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Añadir o Editar Actividad -->
+  <div id="modal-activity" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+    <div class="bg-surface border border-rule rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-ruleSoft pb-3.5">
+        <h3 id="modal-activity-title" class="font-editorial text-xl font-medium text-ink">Nueva actividad</h3>
+        <button id="btn-close-activity-modal" type="button" class="text-subtle hover:text-ink p-1 rounded-lg cursor-pointer" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="activity-form" class="space-y-4">
+        <input type="hidden" id="edit-activity-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="act-day" class="block text-xs font-medium text-muted mb-1">Día de la semana</label>
+            <select id="act-day" required class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue">
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="act-priority" class="block text-xs font-medium text-muted mb-1">Prioridad / Categoría</label>
+            <select id="act-priority" required class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue">
+              <option value="HIGH">Alta (Espiritual)</option>
+              <option value="MEDIUM_HIGH">Media-Alta (Software / Inglés)</option>
+              <option value="LOW">Libre (Descanso / Pausa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="act-time-range" class="block text-xs font-medium text-muted mb-1">Horario</label>
+            <input
+              id="act-time-range"
+              type="text"
+              required
+              placeholder="Ej. 2:00 p. m. – 3:30 p. m."
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue"
+            />
+          </div>
+
+          <div>
+            <label for="act-minutes" class="block text-xs font-medium text-muted mb-1">Duración (minutos)</label>
+            <input
+              id="act-minutes"
+              type="number"
+              min="5"
+              max="1440"
+              step="5"
+              required
+              placeholder="Ej. 90"
+              class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink tabular-nums focus:outline-none focus:border-slateBlue"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="act-title" class="block text-xs font-medium text-muted mb-1">Actividad</label>
+          <input
+            id="act-title"
+            type="text"
+            required
+            placeholder="Ej. Desarrollo de software, Estudio de inglés, Predicación..."
+            class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue"
+          />
+        </div>
+
+        <div>
+          <label for="act-note" class="block text-xs font-medium text-muted mb-1">Enfoque o nota breve</label>
+          <input
+            id="act-note"
+            type="text"
+            placeholder="Ej. Práctica de código o lectura"
+            class="w-full rounded-xl border border-rule bg-alabaster px-3 py-2 text-sm text-ink focus:outline-none focus:border-slateBlue"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            id="btn-cancel-activity"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-rule text-muted hover:text-ink hover:bg-alabaster transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slateBlue text-white hover:bg-[#1C3E59] transition-colors cursor-pointer"
+          >
+            Guardar actividad
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DAYS_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+    const PRIORITY_META = {
+      HIGH: {
+        label: 'Alta',
+        shortLabel: 'Alta · Espiritual',
+        badgeClass: 'bg-terracottaBg text-terracotta border-terracottaBorder',
+        barClass: 'bg-terracotta',
+      },
+      MEDIUM_HIGH: {
+        label: 'Media-Alta',
+        shortLabel: 'Media-Alta · Desarrollo',
+        badgeClass: 'bg-slateBlueBg text-slateBlue border-slateBlueBorder',
+        barClass: 'bg-slateBlue',
+      },
+      LOW: {
+        label: 'Libre',
+        shortLabel: 'Libre · Descanso',
+        badgeClass: 'bg-sageBg text-sage border-sageBorder',
+        barClass: 'bg-sage',
+      },
+    };
+
+    // Horario inicial completo de Joseph (duraciones exactas en minutos)
+    const DEFAULT_ACTIVITIES = [
+      // LUNES
+      { id: 'lun-1', day: 'Lunes', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'lun-2', day: 'Lunes', timeRange: '7:30 a. m. – 8:30 a. m.', minutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'lun-3', day: 'Lunes', timeRange: '8:30 a. m. – 10:30 a. m.', minutes: 120, priority: 'HIGH', title: 'Estudio personal', note: '' },
+      { id: 'lun-4', day: 'Lunes', timeRange: '10:30 a. m. – 12:00 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'lun-5', day: 'Lunes', timeRange: '12:00 p. m. – 2:00 p. m.', minutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'lun-6', day: 'Lunes', timeRange: '2:00 p. m. – 3:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'lun-7', day: 'Lunes', timeRange: '3:30 p. m. – 5:00 p. m.', minutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: '' },
+      { id: 'lun-8', day: 'Lunes', timeRange: '5:00 p. m. – 6:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'lun-9', day: 'Lunes', timeRange: '6:30 p. m. – 7:30 p. m.', minutes: 60, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'lun-10', day: 'Lunes', timeRange: '7:30 p. m. – 8:30 p. m.', minutes: 60, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'lun-11', day: 'Lunes', timeRange: '8:30 p. m. – 10:30 p. m.', minutes: 120, priority: 'LOW', title: 'Tiempo libre', note: '' },
+
+      // MARTES
+      { id: 'mar-1', day: 'Martes', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'mar-2', day: 'Martes', timeRange: '7:30 a. m. – 8:50 a. m.', minutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'mar-3', day: 'Martes', timeRange: '8:50 a. m. – 11:30 a. m.', minutes: 160, priority: 'HIGH', title: 'Predicación', note: '' },
+      { id: 'mar-4', day: 'Martes', timeRange: '11:30 a. m. – 2:00 p. m.', minutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'mar-5', day: 'Martes', timeRange: '2:00 p. m. – 4:00 p. m.', minutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'mar-6', day: 'Martes', timeRange: '4:00 p. m. – 4:30 p. m.', minutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: '' },
+      { id: 'mar-7', day: 'Martes', timeRange: '4:30 p. m. – 6:00 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'mar-8', day: 'Martes', timeRange: '6:00 p. m. – 7:30 p. m.', minutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: '' },
+      { id: 'mar-9', day: 'Martes', timeRange: '7:30 p. m. – 9:00 p. m.', minutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: '' },
+      { id: 'mar-10', day: 'Martes', timeRange: '9:00 p. m. – 10:30 p. m.', minutes: 90, priority: 'LOW', title: 'Tiempo libre', note: '' },
+
+      // MIÉRCOLES
+      { id: 'mie-1', day: 'Miércoles', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'mie-2', day: 'Miércoles', timeRange: '7:30 a. m. – 8:30 a. m.', minutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'mie-3', day: 'Miércoles', timeRange: '8:30 a. m. – 10:30 a. m.', minutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'mie-4', day: 'Miércoles', timeRange: '10:30 a. m. – 11:00 a. m.', minutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: '' },
+      { id: 'mie-5', day: 'Miércoles', timeRange: '11:00 a. m. – 12:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'mie-6', day: 'Miércoles', timeRange: '12:30 p. m. – 2:30 p. m.', minutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'mie-7', day: 'Miércoles', timeRange: '2:30 p. m. – 4:00 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'mie-8', day: 'Miércoles', timeRange: '4:00 p. m. – 5:00 p. m.', minutes: 60, priority: 'LOW', title: 'Rato libre (jugar / descanso)', note: '' },
+      { id: 'mie-9', day: 'Miércoles', timeRange: '5:00 p. m. – 7:00 p. m.', minutes: 120, priority: 'HIGH', title: 'Predicación', note: '' },
+      { id: 'mie-10', day: 'Miércoles', timeRange: '7:00 p. m. – 7:30 p. m.', minutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: '' },
+      { id: 'mie-11', day: 'Miércoles', timeRange: '7:30 p. m. – 9:00 p. m.', minutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: '' },
+      { id: 'mie-12', day: 'Miércoles', timeRange: '9:00 p. m. – 10:30 p. m.', minutes: 90, priority: 'LOW', title: 'Tiempo libre', note: '' },
+
+      // JUEVES
+      { id: 'jue-1', day: 'Jueves', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'jue-2', day: 'Jueves', timeRange: '7:30 a. m. – 8:50 a. m.', minutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'jue-3', day: 'Jueves', timeRange: '8:50 a. m. – 11:30 a. m.', minutes: 160, priority: 'HIGH', title: 'Predicación', note: '' },
+      { id: 'jue-4', day: 'Jueves', timeRange: '11:30 a. m. – 2:00 p. m.', minutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'jue-5', day: 'Jueves', timeRange: '2:00 p. m. – 3:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'jue-6', day: 'Jueves', timeRange: '3:30 p. m. – 4:00 p. m.', minutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: '' },
+      { id: 'jue-7', day: 'Jueves', timeRange: '4:00 p. m. – 5:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'jue-8', day: 'Jueves', timeRange: '5:30 p. m. – 6:30 p. m.', minutes: 60, priority: 'LOW', title: 'Tiempo libre', note: '' },
+      { id: 'jue-9', day: 'Jueves', timeRange: '6:30 p. m. – 8:30 p. m.', minutes: 120, priority: 'HIGH', title: 'Reunión', note: '' },
+      { id: 'jue-10', day: 'Jueves', timeRange: '8:30 p. m. – 10:30 p. m.', minutes: 120, priority: 'LOW', title: 'Tiempo libre', note: '' },
+
+      // VIERNES
+      { id: 'vie-1', day: 'Viernes', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'vie-2', day: 'Viernes', timeRange: '7:30 a. m. – 8:50 a. m.', minutes: 80, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'vie-3', day: 'Viernes', timeRange: '8:50 a. m. – 11:30 a. m.', minutes: 160, priority: 'HIGH', title: 'Predicación', note: '' },
+      { id: 'vie-4', day: 'Viernes', timeRange: '11:30 a. m. – 2:00 p. m.', minutes: 150, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'vie-5', day: 'Viernes', timeRange: '2:00 p. m. – 4:00 p. m.', minutes: 120, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'vie-6', day: 'Viernes', timeRange: '4:00 p. m. – 4:30 p. m.', minutes: 30, priority: 'LOW', title: 'Pausa / Reposo', note: '' },
+      { id: 'vie-7', day: 'Viernes', timeRange: '4:30 p. m. – 6:00 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'vie-8', day: 'Viernes', timeRange: '6:00 p. m. – 7:30 p. m.', minutes: 90, priority: 'LOW', title: 'Rato libre (jugar / siesta)', note: '' },
+      { id: 'vie-9', day: 'Viernes', timeRange: '7:30 p. m. – 9:00 p. m.', minutes: 90, priority: 'HIGH', title: 'Preparación de la reunión', note: '' },
+      { id: 'vie-10', day: 'Viernes', timeRange: '9:00 p. m. – 10:30 p. m.', minutes: 90, priority: 'LOW', title: 'Tiempo libre', note: '' },
+
+      // SÁBADO
+      { id: 'sab-1', day: 'Sábado', timeRange: '7:00 a. m. – 9:00 a. m.', minutes: 120, priority: 'HIGH', title: 'Predicación (Exhibidor)', note: '' },
+      { id: 'sab-2', day: 'Sábado', timeRange: '9:00 a. m. – 9:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'sab-3', day: 'Sábado', timeRange: '9:30 a. m. – 10:30 a. m.', minutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'sab-4', day: 'Sábado', timeRange: '10:30 a. m. – 12:00 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Desarrollo de software', note: '' },
+      { id: 'sab-5', day: 'Sábado', timeRange: '12:00 p. m. – 2:00 p. m.', minutes: 120, priority: 'LOW', title: 'Descanso / Reposo', note: '' },
+      { id: 'sab-6', day: 'Sábado', timeRange: '2:00 p. m. – 3:30 p. m.', minutes: 90, priority: 'MEDIUM_HIGH', title: 'Estudio de inglés', note: '' },
+      { id: 'sab-7', day: 'Sábado', timeRange: '3:30 p. m. – 4:30 p. m.', minutes: 60, priority: 'LOW', title: 'Rato libre (jugar / descanso)', note: '' },
+      { id: 'sab-8', day: 'Sábado', timeRange: '4:30 p. m. – 5:30 p. m.', minutes: 60, priority: 'HIGH', title: 'Lectura o video/discurso de jw.org', note: '' },
+      { id: 'sab-9', day: 'Sábado', timeRange: '5:30 p. m. – 6:30 p. m.', minutes: 60, priority: 'LOW', title: 'Tiempo libre', note: '' },
+      { id: 'sab-10', day: 'Sábado', timeRange: '6:30 p. m. – 8:30 p. m.', minutes: 120, priority: 'HIGH', title: 'Reunión', note: '' },
+      { id: 'sab-11', day: 'Sábado', timeRange: '8:30 p. m. – 10:30 p. m.', minutes: 120, priority: 'LOW', title: 'Tiempo previsto / Descanso nocturno', note: '' },
+
+      // DOMINGO
+      { id: 'dom-1', day: 'Domingo', timeRange: '7:00 a. m. – 7:30 a. m.', minutes: 30, priority: 'HIGH', title: 'Oración y lectura de la Biblia', note: '' },
+      { id: 'dom-2', day: 'Domingo', timeRange: '7:30 a. m. – 8:30 a. m.', minutes: 60, priority: 'LOW', title: 'Pausa / Tiempo libre', note: '' },
+      { id: 'dom-3', day: 'Domingo', timeRange: '8:30 a. m. – 9:30 a. m.', minutes: 60, priority: 'HIGH', title: 'Lectura o video/discurso de jw.org', note: '' },
+      { id: 'dom-4', day: 'Domingo', timeRange: '9:30 a. m. – 11:30 a. m.', minutes: 120, priority: 'HIGH', title: 'Predicación', note: '' },
+      { id: 'dom-5', day: 'Domingo', timeRange: '11:30 a. m. – 10:30 p. m.', minutes: 660, priority: 'LOW', title: 'Tarde y noche libres (descanso / jugar)', note: '' },
+    ];
+
+    const STORAGE_KEYS = {
+      ACTIVITIES: 'joseph_cronograma_v2_activities',
+      LOGS: 'joseph_cronograma_v2_logs',
+      GEMINI_KEY: 'joseph_cronograma_v2_gemini_key',
+      GEMINI_MODEL: 'joseph_cronograma_v2_gemini_model',
+    };
+
+    let state = {
+      activeSection: 'confirmacion', // 'confirmacion' | 'estadisticas' | 'ia'
+      selectedDay: getCurrentSpanishDay(),
+      viewMode: 'day', // 'day' | 'week'
+      statsHorizon: 'week', // 'week' | 'month' | 'year'
+      priorityFilter: 'ALL',
+      selectedMonth: getCurrentMonthKey(), // 'YYYY-MM'
+      activities: [],
+      logs: [], // Array de confirmaciones guardadas en base de datos
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+    };
+
+    function getCurrentSpanishDay() {
+      const idx = new Date().getDay();
+      const map = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      return map[idx] || 'Lunes';
+    }
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getSpanishDayFromDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const map = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      return map[dt.getDay()] || 'Lunes';
+    }
+
+    function toLocalDatetimeInputValue(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function toDateInputValue(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function formatSpanishDateTime(date = new Date()) {
+      return new Intl.DateTimeFormat('es-CO', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(date);
+    }
+
+    function formatTimestampReadable(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return new Intl.DateTimeFormat('es-CO', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(d);
+      } catch {
+        return '';
+      }
+    }
+
+    // Formateo claro en horas y minutos (ej. 2 h 40 min, 1 h 30 min, 45 min, 0 min)
+    function formatMinutesToHM(totalMin) {
+      const sign = totalMin < 0 ? '-' : '';
+      const absMin = Math.round(Math.abs(totalMin));
+      const h = Math.floor(absMin / 60);
+      const m = absMin % 60;
+      if (h === 0) return `${sign}${m} min`;
+      if (m === 0) return `${sign}${h} h`;
+      return `${sign}${h} h ${m} min`;
+    }
+
+    function formatSignedHM(diffMin) {
+      const rounded = Math.round(diffMin);
+      if (rounded === 0) return '0 min (Equilibrado)';
+      const sign = rounded > 0 ? '+' : '-';
+      const absMin = Math.abs(rounded);
+      const h = Math.floor(absMin / 60);
+      const m = absMin % 60;
+      if (h === 0) return `${sign}${m} min`;
+      if (m === 0) return `${sign}${h} h`;
+      return `${sign}${h} h ${m} min`;
+    }
+
+    function isPreachingActivity(act) {
+      return /predicaci[oó]n|exhibidor/i.test(act.title || '');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 4000);
+    }
+
+    function loadState() {
+      try {
+        const rawActs = localStorage.getItem(STORAGE_KEYS.ACTIVITIES);
+        const rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        const rawKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
+        const rawModel = localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL);
+
+        state.activities = rawActs ? JSON.parse(rawActs) : structuredClone(DEFAULT_ACTIVITIES);
+        state.logs = rawLogs ? JSON.parse(rawLogs) : [];
+        state.geminiApiKey = rawKey ? rawKey.trim() : '';
+        if (rawModel) state.geminiModel = rawModel;
+      } catch {
+        state.activities = structuredClone(DEFAULT_ACTIVITIES);
+        state.logs = [];
+        state.geminiApiKey = '';
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(state.activities));
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
+      } catch {
+        showToast('No se pudo escribir en el almacenamiento local.');
+      }
+    }
+
+    // Obtiene la confirmación más reciente de una actividad en el mes/semana actual
+    function getLatestLogForActivity(activityId) {
+      return state.logs.find((l) => l.activityId === activityId) || null;
+    }
+
+    // Horas programadas de predicación por día de la semana según el cronograma actual
+    function getScheduledPreachingMinutesByDay() {
+      const map = {
+        Lunes: 0,
+        Martes: 0,
+        Miércoles: 0,
+        Jueves: 0,
+        Viernes: 0,
+        Sábado: 0,
+        Domingo: 0,
+      };
+      for (const act of state.activities) {
+        if (isPreachingActivity(act) && DAYS_ORDER.includes(act.day)) {
+          map[act.day] += Number(act.minutes) || 0;
+        }
+      }
+      return map;
+    }
+
+    // Cuenta cuántos días de cada nombre (Lunes..Domingo) existen en un mes 'YYYY-MM'
+    function getDayCountsInMonth(monthKey) {
+      const [year, month] = monthKey.split('-').map(Number);
+      const counts = { Lunes: 0, Martes: 0, Miércoles: 0, Jueves: 0, Viernes: 0, Sábado: 0, Domingo: 0 };
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month - 1, d);
+        const name = dayNames[dt.getDay()];
+        counts[name] = (counts[name] || 0) + 1;
+      }
+      return counts;
+    }
+
+    // Filtra logs confirmados según ventana temporal
+    function getLogsInWindow(windowType) {
+      const now = new Date();
+      return state.logs.filter((log) => {
+        const dt = new Date(log.performedAt);
+        if (Number.isNaN(dt.getTime())) return false;
+        if (windowType === 'week') {
+          // Semana actual (Lunes a Domingo)
+          const dayIdx = (now.getDay() + 6) % 7; // 0 = Lunes
+          const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayIdx, 0, 0, 0, 0);
+          const nextMonday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7, 0, 0, 0, 0);
+          return dt >= monday && dt < nextMonday;
+        }
+        if (windowType === 'month') {
+          return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
+        }
+        if (windowType === 'year') {
+          return dt.getFullYear() === now.getFullYear();
+        }
+        return true;
+      });
+    }
+
+    // Cálculo de métricas para Semana, Mes y Año
+    function computePeriodMetrics(periodKey) {
+      const scheduledWeeklyMin = state.activities.reduce((acc, a) => acc + (Number(a.minutes) || 0), 0);
+      const windowLogs = getLogsInWindow(periodKey);
+      const completedMin = windowLogs.reduce((acc, l) => acc + (Number(l.actualMinutes) || 0), 0);
+
+      let scheduledMin = scheduledWeeklyMin;
+      let label = 'Semana';
+      let subtitle = 'Lunes a Domingo actual';
+
+      if (periodKey === 'month') {
+        const now = new Date();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        scheduledMin = (scheduledWeeklyMin / 7) * daysInMonth;
+        label = 'Mes';
+        subtitle = `${daysInMonth} días del mes en curso`;
+      } else if (periodKey === 'year') {
+        scheduledMin = scheduledWeeklyMin * 52;
+        label = 'Año';
+        subtitle = 'Proyección anual (52 semanas)';
+      }
+
+      const pct = scheduledMin > 0 ? Math.min(100, Math.round((completedMin / scheduledMin) * 1000) / 10) : 0;
+
+      return {
+        label,
+        subtitle,
+        completedMin,
+        scheduledMin,
+        pct,
+        confirmedCount: windowLogs.length,
+        totalBlocksWeekly: state.activities.length,
+      };
+    }
+
+    function computeDisciplineTotals(multiplier) {
+      const weeklySoftware = state.activities
+        .filter((a) => /desarrollo de software/i.test(a.title))
+        .reduce((acc, a) => acc + (Number(a.minutes) || 0), 0);
+      const weeklyEnglish = state.activities
+        .filter((a) => /inglés|ingles/i.test(a.title))
+        .reduce((acc, a) => acc + (Number(a.minutes) || 0), 0);
+      const weeklySpiritual = state.activities
+        .filter((a) => a.priority === 'HIGH')
+        .reduce((acc, a) => acc + (Number(a.minutes) || 0), 0);
+
+      const windowLogs = getLogsInWindow(state.statsHorizon);
+      const doneSoftware = windowLogs
+        .filter((l) => /desarrollo de software/i.test(l.title))
+        .reduce((acc, l) => acc + (Number(l.actualMinutes) || 0), 0);
+      const doneEnglish = windowLogs
+        .filter((l) => /inglés|ingles/i.test(l.title))
+        .reduce((acc, l) => acc + (Number(l.actualMinutes) || 0), 0);
+      const doneSpiritual = windowLogs
+        .filter((l) => l.priority === 'HIGH')
+        .reduce((acc, l) => acc + (Number(l.actualMinutes) || 0), 0);
+
+      return [
+        {
+          title: 'Desarrollo de software',
+          doneMin: doneSoftware,
+          planMin: weeklySoftware * multiplier,
+          badgeClass: 'bg-slateBlueBg text-slateBlue border-slateBlueBorder',
+          barClass: 'bg-slateBlue',
+        },
+        {
+          title: 'Estudio de inglés',
+          doneMin: doneEnglish,
+          planMin: weeklyEnglish * multiplier,
+          badgeClass: 'bg-slateBlueBg text-slateBlue border-slateBlueBorder',
+          barClass: 'bg-slateBlue',
+        },
+        {
+          title: 'Vida espiritual (Predicación, reuniones, lectura y jw.org)',
+          doneMin: doneSpiritual,
+          planMin: weeklySpiritual * multiplier,
+          badgeClass: 'bg-terracottaBg text-terracotta border-terracottaBorder',
+          barClass: 'bg-terracotta',
+        },
+      ];
+    }
+
+    // Renderizado de navegación de secciones
+    function renderSectionNavigation() {
+      const sections = ['confirmacion', 'estadisticas', 'ia'];
+      for (const s of sections) {
+        const el = document.getElementById(`section-${s}`);
+        if (el) {
+          if (s === state.activeSection) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.section-nav-btn').forEach((btn) => {
+        const s = btn.getAttribute('data-section');
+        const active = s === state.activeSection;
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.className =
+            'section-nav-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-ink text-white cursor-pointer';
+        } else {
+          btn.className =
+            'section-nav-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer';
+        }
+      });
+
+      if (state.activeSection === 'estadisticas') {
+        renderStatsSection();
+      } else if (state.activeSection === 'ia') {
+        updateGeminiUI();
+      }
+    }
+
+    // Renderizado Sección 1: Cronograma + Bitácora
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs');
+      const toggleBtn = document.getElementById('btn-toggle-view');
+
+      if (state.viewMode === 'week') {
+        toggleBtn.textContent = 'Ver por día';
+        container.innerHTML = DAYS_ORDER.map((day) => {
+          const count = state.activities.filter((a) => a.day === day).length;
+          return `<span class="px-2.5 py-1.5 text-xs text-subtle tabular-nums">${day.slice(0, 3)} (${count})</span>`;
+        }).join('');
+        return;
+      }
+
+      toggleBtn.textContent = 'Ver toda la semana';
+      container.innerHTML = DAYS_ORDER.map((day) => {
+        const active = day === state.selectedDay;
+        const dayActs = state.activities.filter((a) => a.day === day);
+        const doneCount = dayActs.filter((a) => Boolean(getLatestLogForActivity(a.id))).length;
+        return `
+          <button
+            type="button"
+            data-day="${day}"
+            class="day-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              active ? 'bg-slateBlue text-white' : 'text-muted hover:text-ink hover:bg-alabaster'
+            }"
+          >
+            <span>${day}</span>
+            <span class="ml-1 opacity-80 tabular-nums">${doneCount}/${dayActs.length}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActivityRow(act) {
+      const latestLog = getLatestLogForActivity(act.id);
+      const isDone = Boolean(latestLog);
+      const pMeta = PRIORITY_META[act.priority] || PRIORITY_META.LOW;
+      const preachingFlag = isPreachingActivity(act);
+
+      return `
+        <div class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-ruleSoft last:border-b-0 transition-colors ${
+          isDone ? 'bg-alabaster/70' : 'hover:bg-alabaster/40'
+        }">
+          <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+            <!-- Botón de confirmar / chulear -->
+            <button
+              type="button"
+              data-confirm-id="${act.id}"
+              aria-pressed="${isDone}"
+              aria-label="Confirmar ${escapeHtml(act.title)}"
+              class="mt-0.5 sm:mt-0 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                isDone
+                  ? 'bg-sage border-sage text-white'
+                  : 'bg-surface border-zinc-400 hover:border-slateBlue text-transparent'
+              }"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </button>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-muted tabular-nums">${escapeHtml(act.timeRange)}</span>
+                <span class="text-[11px] text-subtle tabular-nums">(${formatMinutesToHM(Number(act.minutes) || 0)})</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${pMeta.badgeClass}">
+                  ${pMeta.shortLabel}
+                </span>
+                ${
+                  preachingFlag
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-terracottaBg text-terracotta border border-terracottaBorder">
+                        Registra horas/min
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span class="text-sm sm:text-[15px] font-medium ${isDone ? 'text-muted' : 'text-ink'}">
+                  ${escapeHtml(act.title)}
+                </span>
+                ${act.note ? `<span class="text-xs text-subtle">— ${escapeHtml(act.note)}</span>` : ''}
+              </div>
+
+              ${
+                isDone
+                  ? `<p class="text-[11px] text-sage font-medium mt-1 tabular-nums">
+                      Confirmada: ${escapeHtml(formatTimestampReadable(latestLog.performedAt))} · Realizado: ${formatMinutesToHM(latestLog.actualMinutes)}
+                    </p>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+            <button
+              type="button"
+              data-confirm-id="${act.id}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium ${
+                isDone
+                  ? 'bg-sageBg text-sage border border-sageBorder'
+                  : 'bg-surface text-slateBlue border border-slateBlueBorder hover:bg-slateBlueBg'
+              } transition-colors cursor-pointer"
+            >
+              ${isDone ? 'Confirmada' : 'Confirmar'}
+            </button>
+            <button
+              type="button"
+              data-edit-id="${act.id}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-alabaster border border-transparent hover:border-rule transition-colors cursor-pointer"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              data-delete-id="${act.id}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-terracotta hover:bg-terracottaBg border border-transparent hover:border-terracottaBorder transition-colors cursor-pointer"
+            >
+              Quitar
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDayCard(day) {
+      const items = state.activities.filter((a) => a.day === day);
+      const totalMin = items.reduce((acc, a) => acc + (Number(a.minutes) || 0), 0);
+      const doneCount = items.filter((a) => Boolean(getLatestLogForActivity(a.id))).length;
+
+      return `
+        <article class="bg-surface border border-rule rounded-2xl overflow-hidden">
+          <div class="px-4 sm:px-6 py-4 border-b border-rule bg-alabaster/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-editorial text-xl font-medium text-ink">${day}</h3>
+              <p class="text-xs text-subtle mt-0.5 tabular-nums">
+                ${doneCount} de ${items.length} actividades confirmadas · Duración total programada: ${formatMinutesToHM(totalMin)}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-add-for-day="${day}"
+              class="self-start sm:self-auto text-xs font-medium text-slateBlue hover:underline cursor-pointer"
+            >
+              + Añadir en ${day}
+            </button>
+          </div>
+          <div>
+            ${
+              items.length > 0
+                ? items.map(renderActivityRow).join('')
+                : `<div class="p-6 text-sm text-subtle">No hay actividades programadas para ${day}.</div>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderScheduleAndHistory() {
+      const container = document.getElementById('schedule-container');
+      if (state.viewMode === 'week') {
+        container.innerHTML = `<div class="space-y-6">${DAYS_ORDER.map(renderDayCard).join('')}</div>`;
+      } else {
+        container.innerHTML = renderDayCard(state.selectedDay);
+      }
+
+      // Bitácora de confirmaciones
+      const logList = document.getElementById('confirmation-history-list');
+      document.getElementById('log-count-badge').textContent = `${state.logs.length} ${state.logs.length === 1 ? 'registro' : 'registros'}`;
+
+      if (state.logs.length === 0) {
+        logList.innerHTML = `
+          <div class="p-6 text-xs text-subtle leading-relaxed">
+            Aún no hay confirmaciones guardadas. Marca cualquier actividad del cronograma para registrar su fecha y hora exactas.
+          </div>
+        `;
+      } else {
+        logList.innerHTML = state.logs
+          .slice(0, 35)
+          .map((log) => {
+            const pMeta = PRIORITY_META[log.priority] || PRIORITY_META.LOW;
+            return `
+              <div class="px-5 py-3.5 flex items-start justify-between gap-3 hover:bg-alabaster/40">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full shrink-0 ${pMeta.barClass}"></span>
+                    <p class="text-xs sm:text-sm font-medium text-ink truncate">${escapeHtml(log.title)}</p>
+                  </div>
+                  <p class="text-[11px] text-subtle mt-1 tabular-nums">
+                    ${escapeHtml(formatTimestampReadable(log.performedAt))} · ${escapeHtml(log.day || '')} · <strong class="text-ink">${formatMinutesToHM(log.actualMinutes)}</strong>
+                  </p>
+                  ${log.note ? `<p class="text-[11px] text-muted mt-0.5">${escapeHtml(log.note)}</p>` : ''}
+                </div>
+                <button
+                  type="button"
+                  data-delete-log-id="${log.id}"
+                  title="Eliminar este registro"
+                  class="text-[11px] text-subtle hover:text-terracotta px-1.5 py-0.5 rounded cursor-pointer"
+                >
+                  Borrar
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    // Renderizado Sección 2: Estadísticas y Predicación
+    function renderStatsSection() {
+      const weekM = computePeriodMetrics('week');
+      const monthM = computePeriodMetrics('month');
+      const yearM = computePeriodMetrics('year');
+
+      const periodCards = [weekM, monthM, yearM];
+      document.getElementById('period-cards-grid').innerHTML = periodCards
+        .map((m) => {
+          const isCurrent =
+            (state.statsHorizon === 'week' && m.label === 'Semana') ||
+            (state.statsHorizon === 'month' && m.label === 'Mes') ||
+            (state.statsHorizon === 'year' && m.label === 'Año');
+          return `
+            <article class="bg-surface rounded-2xl p-5 border ${isCurrent ? 'border-slateBlue ring-1 ring-slateBlue/15' : 'border-rule'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs uppercase tracking-[0.12em] font-semibold text-slateBlue">${m.label}</span>
+                  <p class="text-[11px] text-subtle mt-0.5">${m.subtitle}</p>
+                </div>
+                <span class="font-editorial text-2xl font-medium text-ink tabular-nums">${m.pct.toFixed(1)}%</span>
+              </div>
+
+              <div class="mt-3.5 h-2 w-full rounded-full bg-ruleSoft overflow-hidden">
+                <div class="h-full rounded-full bg-slateBlue transition-all duration-300" style="width: ${m.pct}%"></div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-ruleSoft flex items-center justify-between text-xs tabular-nums">
+                <div>
+                  <span class="text-subtle">Realizado:</span>
+                  <strong class="font-semibold text-ink ml-1">${formatMinutesToHM(m.completedMin)}</strong>
+                  <span class="text-subtle">/ ${formatMinutesToHM(m.scheduledMin)}</span>
+                </div>
+                <span class="text-muted">Confirmaciones: <strong class="text-ink">${m.confirmedCount}</strong></span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      // Pestañas de horizonte
+      document.querySelectorAll('.horizon-tab').forEach((btn) => {
+        const h = btn.getAttribute('data-horizon');
+        if (h === state.statsHorizon) {
+          btn.className = 'horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slateBlue text-white cursor-pointer';
+        } else {
+          btn.className = 'horizon-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-muted hover:text-ink cursor-pointer';
+        }
+      });
+
+      const mult = state.statsHorizon === 'month' ? 4.33 : state.statsHorizon === 'year' ? 52 : 1;
+      const disciplines = computeDisciplineTotals(mult);
+      document.getElementById('disciplines-summary-grid').innerHTML = disciplines
+        .map((d) => {
+          const pct = d.planMin > 0 ? Math.min(100, Math.round((d.doneMin / d.planMin) * 1000) / 10) : 0;
+          return `
+            <div class="bg-surface border border-rule rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium border ${d.badgeClass}">${escapeHtml(d.title)}</span>
+                <span class="text-xs font-semibold text-ink tabular-nums">${pct.toFixed(0)}%</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-ruleSoft overflow-hidden">
+                <div class="h-full rounded-full ${d.barClass}" style="width: ${pct}%"></div>
+              </div>
+              <div class="text-xs text-subtle tabular-nums flex justify-between">
+                <span>Confirmado: <strong class="text-ink">${formatMinutesToHM(d.doneMin)}</strong></span>
+                <span>Previsto: ${formatMinutesToHM(d.planMin)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Desglose por actividad
+      const horizonLabel = state.statsHorizon === 'month' ? 'Mes' : state.statsHorizon === 'year' ? 'Año' : 'Semana';
+      document.getElementById('breakdown-title').textContent = `Desglose por Actividad — ${horizonLabel}`;
+      document.getElementById('breakdown-subtitle').textContent =
+        `Tiempo confirmado en base de datos frente al tiempo programado (${horizonLabel.toLowerCase()})`;
+
+      const map = new Map();
+      for (const act of state.activities) {
+        const key = `${act.title.trim()}__${act.priority}`;
+        if (!map.has(key)) {
+          map.set(key, { title: act.title.trim(), priority: act.priority, weeklyPlanMin: 0, doneMin: 0 });
+        }
+        map.get(key).weeklyPlanMin += Number(act.minutes) || 0;
+      }
+
+      const windowLogs = getLogsInWindow(state.statsHorizon);
+      for (const log of windowLogs) {
+        const key = `${(log.title || '').trim()}__${log.priority || 'LOW'}`;
+        if (map.has(key)) {
+          map.get(key).doneMin += Number(log.actualMinutes) || 0;
+        }
+      }
+
+      const pOrder = { HIGH: 0, MEDIUM_HIGH: 1, LOW: 2 };
+      const breakdownItems = Array.from(map.values())
+        .filter((item) => (state.priorityFilter === 'ALL' ? true : item.priority === state.priorityFilter))
+        .map((item) => {
+          const plan = item.weeklyPlanMin * mult;
+          const pct = plan > 0 ? Math.min(100, Math.round((item.doneMin / plan) * 1000) / 10) : 0;
+          return { ...item, plan, pct };
+        })
+        .sort((a, b) => (pOrder[a.priority] - pOrder[b.priority]) || (b.plan - a.plan));
+
+      document.getElementById('activity-breakdown-list').innerHTML = breakdownItems
+        .map((item) => {
+          const pMeta = PRIORITY_META[item.priority] || PRIORITY_META.LOW;
+          return `
+            <div class="py-2.5 border-b border-ruleSoft last:border-b-0">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border shrink-0 ${pMeta.badgeClass}">
+                    ${pMeta.label}
+                  </span>
+                  <span class="text-sm font-medium text-ink truncate">${escapeHtml(item.title)}</span>
+                </div>
+                <span class="text-xs font-medium text-ink tabular-nums shrink-0">
+                  ${formatMinutesToHM(item.doneMin)} <span class="text-subtle font-normal">/ ${formatMinutesToHM(item.plan)}</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex-1 h-1.5 rounded-full bg-ruleSoft overflow-hidden">
+                  <div class="h-full rounded-full ${pMeta.barClass} transition-all duration-300" style="width: ${item.pct}%"></div>
+                </div>
+                <span class="text-[11px] text-subtle tabular-nums w-11 text-right">${item.pct.toFixed(0)}%</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      renderPreachingModule();
+    }
+
+    // Módulo de Predicación: gráfico mensual + déficit/superávit diario
+    function renderPreachingModule() {
+      const monthInput = document.getElementById('preaching-month-select');
+      if (!monthInput.value) {
+        monthInput.value = state.selectedMonth;
+      }
+      const monthKey = monthInput.value || state.selectedMonth;
+      state.selectedMonth = monthKey;
+
+      const scheduledByDay = getScheduledPreachingMinutesByDay(); // min por día de la semana
+      const dayCountsInMonth = getDayCountsInMonth(monthKey);
+
+      // Total previsto en el mes según días del calendario
+      let plannedMonthMin = 0;
+      for (const d of DAYS_ORDER) {
+        plannedMonthMin += (scheduledByDay[d] || 0) * (dayCountsInMonth[d] || 0);
+      }
+
+      // Logs de predicación en el mes seleccionado
+      const [year, month] = monthKey.split('-').map(Number);
+      const monthPreachingLogs = state.logs.filter((l) => {
+        if (!l.isPreaching) return false;
+        const dt = new Date(l.performedAt);
+        return dt.getFullYear() === year && dt.getMonth() + 1 === month;
+      });
+
+      const actualMonthMin = monthPreachingLogs.reduce((acc, l) => acc + (Number(l.actualMinutes) || 0), 0);
+      const monthDiffMin = actualMonthMin - plannedMonthMin;
+
+      // Agrupar horas realizadas por día de la semana en el mes seleccionado
+      const actualByDayMonth = { Lunes: 0, Martes: 0, Miércoles: 0, Jueves: 0, Viernes: 0, Sábado: 0, Domingo: 0 };
+      const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      for (const l of monthPreachingLogs) {
+        const dt = new Date(l.performedAt);
+        const dName = l.day && DAYS_ORDER.includes(l.day) ? l.day : dayNames[dt.getDay()];
+        actualByDayMonth[dName] = (actualByDayMonth[dName] || 0) + (Number(l.actualMinutes) || 0);
+      }
+
+      // KPIs del mes
+      const diffBadgeClass =
+        monthDiffMin > 0
+          ? 'text-sage bg-sageBg border-sageBorder'
+          : monthDiffMin < 0
+          ? 'text-[#92400E] bg-[#FFFBEB] border-[#FDE68A]'
+          : 'text-muted bg-alabaster border-rule';
+
+      const diffLabel = monthDiffMin > 0 ? 'Superávit del mes' : monthDiffMin < 0 ? 'Déficit del mes' : 'Balance exacto';
+
+      document.getElementById('preaching-month-kpis').innerHTML = `
+        <div class="bg-alabaster/80 border border-ruleSoft rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Realizadas en el mes</span>
+          <p class="font-editorial text-2xl font-medium text-terracotta mt-1 tabular-nums">${formatMinutesToHM(actualMonthMin)}</p>
+        </div>
+        <div class="bg-alabaster/80 border border-ruleSoft rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Previstas en el mes</span>
+          <p class="font-editorial text-2xl font-medium text-slateBlue mt-1 tabular-nums">${formatMinutesToHM(plannedMonthMin)}</p>
+        </div>
+        <div class="border rounded-xl p-4 ${diffBadgeClass}">
+          <span class="text-[11px] uppercase tracking-wider font-semibold">${diffLabel}</span>
+          <p class="font-editorial text-2xl font-medium mt-1 tabular-nums">${formatSignedHM(monthDiffMin)}</p>
+        </div>
+        <div class="bg-alabaster/80 border border-ruleSoft rounded-xl p-4">
+          <span class="text-[11px] uppercase tracking-wider text-subtle font-medium">Registros en el mes</span>
+          <p class="font-editorial text-2xl font-medium text-ink mt-1 tabular-nums">${monthPreachingLogs.length}</p>
+        </div>
+      `;
+
+      // Lista de déficit / superávit por día de la semana (compara promedio o total previsto vs realizado)
+      document.getElementById('daily-preaching-balance-list').innerHTML = DAYS_ORDER.map((day) => {
+        const planDayWeekly = scheduledByDay[day] || 0;
+        const planDayMonth = planDayWeekly * (dayCountsInMonth[day] || 0);
+        const doneDayMonth = actualByDayMonth[day] || 0;
+        const diff = doneDayMonth - planDayMonth;
+
+        let statusText = '0 min';
+        let statusClass = 'text-subtle';
+        if (diff > 0) {
+          statusText = `Superávit ${formatSignedHM(diff)}`;
+          statusClass = 'text-sage font-semibold';
+        } else if (diff < 0) {
+          statusText = `Déficit ${formatSignedHM(diff)}`;
+          statusClass = 'text-[#92400E] font-semibold';
+        } else if (planDayMonth === 0) {
+          statusText = 'Sin meta prevista';
+        } else {
+          statusText = 'Al día (0 min)';
+          statusClass = 'text-slateBlue font-medium';
+        }
+
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-medium text-ink">${day}</div>
+              <div class="text-[11px] text-subtle tabular-nums">
+                Previsto día: ${formatMinutesToHM(planDayWeekly)} · Mes: ${formatMinutesToHM(doneDayMonth)} / ${formatMinutesToHM(planDayMonth)}
+              </div>
+            </div>
+            <span class="tabular-nums text-right ${statusClass}">${statusText}</span>
+          </div>
+        `;
+      }).join('');
+
+      drawPreachingChart(actualByDayMonth, scheduledByDay, dayCountsInMonth);
+    }
+
+    function drawPreachingChart(actualByDayMonth, scheduledByDay, dayCountsInMonth) {
+      const canvas = document.getElementById('preaching-chart-canvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const width = parent.clientWidth || 500;
+      const height = parent.clientHeight || 250;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 42;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 34;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const values = DAYS_ORDER.map((d) => ({
+        day: d.slice(0, 3),
+        actualH: (actualByDayMonth[d] || 0) / 60,
+        plannedH: ((scheduledByDay[d] || 0) * (dayCountsInMonth[d] || 0)) / 60,
+      }));
+
+      const maxVal = Math.max(4, ...values.map((v) => Math.max(v.actualH, v.plannedH)));
+      const niceMax = Math.ceil(maxVal);
+
+      // Líneas horizontales y etiquetas de horas
+      ctx.strokeStyle = '#E3DFD7';
+      ctx.lineWidth = 1;
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = '#6B7280';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = (niceMax / steps) * i;
+        const y = padTop + chartH - (val / niceMax) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(`${val.toFixed(0)}h`, padLeft - 8, y);
+      }
+
+      // Barras agrupadas por día
+      const groupW = chartW / values.length;
+      const barW = Math.min(20, groupW * 0.28);
+      const gap = 4;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      values.forEach((v, idx) => {
+        const centerX = padLeft + groupW * idx + groupW / 2;
+
+        // Barra programada (azul pizarra suave)
+        const planH = (v.plannedH / niceMax) * chartH;
+        const planY = padTop + chartH - planH;
+        ctx.fillStyle = 'rgba(35, 78, 112, 0.22)';
+        ctx.strokeStyle = '#234E70';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(centerX - barW - gap / 2, planY, barW, Math.max(0, planH), 3);
+        ctx.fill();
+        if (planH > 0) ctx.stroke();
+
+        // Barra realizada (rojo terracota sobrio)
+        const actH = (v.actualH / niceMax) * chartH;
+        const actY = padTop + chartH - actH;
+        ctx.fillStyle = '#9E3B33';
+        ctx.beginPath();
+        ctx.roundRect(centerX + gap / 2, actY, barW, Math.max(0, actH), 3);
+        ctx.fill();
+
+        // Etiqueta del día
+        ctx.fillStyle = '#4B5563';
+        ctx.fillText(v.day, centerX, padTop + chartH + 10);
+      });
+    }
+
+    // Modal de confirmación de actividad
+    function openConfirmModal(act) {
+      const existing = getLatestLogForActivity(act.id);
+      document.getElementById('confirm-activity-id').value = act.id;
+      document.getElementById('confirm-act-name').textContent = act.title;
+      document.getElementById('confirm-act-meta').textContent = `${act.day} · ${act.timeRange} · Programado: ${formatMinutesToHM(act.minutes)}`;
+
+      const dtVal = existing?.performedAt
+        ? toLocalDatetimeInputValue(new Date(existing.performedAt))
+        : toLocalDatetimeInputValue(new Date());
+      document.getElementById('confirm-datetime').value = dtVal;
+      document.getElementById('confirm-note').value = existing?.note || '';
+
+      const extraPreaching = document.getElementById('preaching-extra-fields');
+      if (isPreachingActivity(act)) {
+        extraPreaching.classList.remove('hidden');
+        const initMin = existing?.actualMinutes ?? Number(act.minutes) ?? 160;
+        document.getElementById('preaching-hours').value = Math.floor(initMin / 60);
+        document.getElementById('preaching-minutes').value = initMin % 60;
+        document.getElementById('preaching-scheduled-hint').textContent = `Horario: ${formatMinutesToHM(act.minutes)}`;
+      } else {
+        extraPreaching.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Modal registro rápido de predicación
+    function openPreachingQuickModal() {
+      const today = new Date();
+      document.getElementById('pq-date').value = toDateInputValue(today);
+      document.getElementById('pq-day').value = getCurrentSpanishDay();
+      document.getElementById('pq-hours').value = '2';
+      document.getElementById('pq-minutes').value = '0';
+      document.getElementById('pq-note').value = '';
+
+      const modal = document.getElementById('modal-preaching-quick');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreachingQuickModal() {
+      const modal = document.getElementById('modal-preaching-quick');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Modal añadir / editar actividad
+    function openActivityModal(actToEdit = null, presetDay = null) {
+      const modal = document.getElementById('modal-activity');
+      document.getElementById('modal-activity-title').textContent = actToEdit ? 'Editar actividad' : 'Nueva actividad';
+      document.getElementById('edit-activity-id').value = actToEdit ? actToEdit.id : '';
+      document.getElementById('act-day').value = actToEdit ? actToEdit.day : presetDay || state.selectedDay || 'Lunes';
+      document.getElementById('act-priority').value = actToEdit ? actToEdit.priority : 'MEDIUM_HIGH';
+      document.getElementById('act-time-range').value = actToEdit ? actToEdit.timeRange : '';
+      document.getElementById('act-minutes').value = actToEdit ? actToEdit.minutes : '90';
+      document.getElementById('act-title').value = actToEdit ? actToEdit.title : '';
+      document.getElementById('act-note').value = actToEdit ? actToEdit.note || '' : '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById('modal-activity');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Conexión directa con Gemini API para modificar horarios en vivo
+    function updateGeminiUI() {
+      const dot = document.getElementById('ia-status-dot');
+      const label = document.getElementById('ia-status-label');
+      const navDot = document.getElementById('nav-gemini-dot');
+      const keyInput = document.getElementById('gemini-api-key');
+      const modelSelect = document.getElementById('gemini-model-select');
+
+      if (keyInput && keyInput.value !== state.geminiApiKey) {
+        keyInput.value = state.geminiApiKey;
+      }
+      if (modelSelect) {
+        modelSelect.value = state.geminiModel;
+      }
+
+      if (state.geminiApiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-sage';
+        navDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = `Conectado · ${state.geminiModel}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        navDot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        label.textContent = 'API Key pendiente';
+      }
+    }
+
+    async function runGeminiScheduleUpdate(instruction) {
+      if (!state.geminiApiKey) {
+        appendGeminiLog('Aviso', 'Configura primero tu clave de Gemini API en el panel izquierdo y haz clic en Guardar.');
+        return;
+      }
+
+      const sendBtn = document.getElementById('btn-send-gemini');
+      const loadingEl = document.getElementById('gemini-loading-text');
+      sendBtn.disabled = true;
+      loadingEl.classList.remove('hidden');
+
+      const systemPrompt = [
+        'Eres un asistente que edita el cronograma semanal de actividades de Joseph.',
+        'Recibirás las actividades actuales (en minutos) y una instrucción del usuario en español.',
+        'Responde EXCLUSIVAMENTE con un JSON válido con "summary" (explicación breve en español) y "actions" (lista de operaciones).',
+        'Operaciones permitidas en "actions":',
+        '- {"type":"add","day":"Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo","timeRange":"...","minutes":90,"priority":"HIGH|MEDIUM_HIGH|LOW","title":"...","note":"..."}',
+        '- {"type":"update","id":"id_existente","day":"...","timeRange":"...","minutes":90,"priority":"HIGH|MEDIUM_HIGH|LOW","title":"...","note":"..."}',
+        '- {"type":"delete","id":"id_existente"}',
+      ].join('\n');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        state.geminiModel
+      )}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: JSON.stringify({ instruction, activities: state.activities }) }],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              summary: { type: 'STRING' },
+              actions: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    type: { type: 'STRING' },
+                    id: { type: 'STRING' },
+                    day: { type: 'STRING' },
+                    timeRange: { type: 'STRING' },
+                    minutes: { type: 'NUMBER' },
+                    priority: { type: 'STRING' },
+                    title: { type: 'STRING' },
+                    note: { type: 'STRING' },
+                  },
+                  required: ['type'],
+                },
+              },
+            },
+            required: ['summary', 'actions'],
+          },
+        },
+      };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson?.error?.message || `Error HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Respuesta vacía de Gemini.');
+
+        const parsed = JSON.parse(rawText);
+        const actions = Array.isArray(parsed.actions) ? parsed.actions : [];
+
+        for (const op of actions) {
+          if (op.type === 'add') {
+            state.activities.push({
+              id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              day: DAYS_ORDER.includes(op.day) ? op.day : state.selectedDay || 'Lunes',
+              timeRange: op.timeRange || 'Horario por definir',
+              minutes: Number(op.minutes) > 0 ? Number(op.minutes) : 60,
+              priority: ['HIGH', 'MEDIUM_HIGH', 'LOW'].includes(op.priority) ? op.priority : 'MEDIUM_HIGH',
+              title: op.title || 'Nueva actividad',
+              note: op.note || '',
+            });
+          } else if (op.type === 'update' && op.id) {
+            const idx = state.activities.findIndex((a) => a.id === op.id);
+            if (idx !== -1) {
+              const curr = state.activities[idx];
+              state.activities[idx] = {
+                ...curr,
+                day: op.day && DAYS_ORDER.includes(op.day) ? op.day : curr.day,
+                timeRange: op.timeRange !== undefined ? op.timeRange : curr.timeRange,
+                minutes: op.minutes !== undefined && Number(op.minutes) > 0 ? Number(op.minutes) : curr.minutes,
+                priority: op.priority && ['HIGH', 'MEDIUM_HIGH', 'LOW'].includes(op.priority) ? op.priority : curr.priority,
+                title: op.title !== undefined ? op.title : curr.title,
+                note: op.note !== undefined ? op.note : curr.note,
+              };
+            }
+          } else if (op.type === 'delete' && op.id) {
+            state.activities = state.activities.filter((a) => a.id !== op.id);
+          }
+        }
+
+        saveState();
+        renderDayTabs();
+        renderScheduleAndHistory();
+        if (state.activeSection === 'estadisticas') {
+          renderStatsSection();
+        }
+        updateFooterSummary();
+        appendGeminiLog('Cambios aplicados', parsed.summary || 'Cronograma actualizado.');
+        showToast('Horario actualizado con Gemini.');
+      } catch (err) {
+        appendGeminiLog('Error', err.message || 'Error al comunicar con Gemini.');
+      } finally {
+        sendBtn.disabled = false;
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    function appendGeminiLog(title, text) {
+      const log = document.getElementById('gemini-log');
+      const div = document.createElement('div');
+      div.className = 'bg-surface border border-rule rounded-xl p-3.5 text-xs space-y-1';
+      div.innerHTML = `<div class="font-semibold text-ink">${escapeHtml(title)}</div><p class="text-muted leading-relaxed">${escapeHtml(text)}</p>`;
+      log.prepend(div);
+    }
+
+    function updateFooterSummary() {
+      const weekM = computePeriodMetrics('week');
+      document.getElementById('footer-summary').textContent =
+        `Semana: ${formatMinutesToHM(weekM.completedMin)} confirmados de ${formatMinutesToHM(weekM.scheduledMin)} (${weekM.pct.toFixed(1)}%)`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Eventos
+    function bindEvents() {
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-banner').classList.add('hidden');
+        document.getElementById('toast-banner').classList.remove('flex');
+      });
+
+      // Navegación de las 3 secciones
+      document.querySelectorAll('.section-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeSection = btn.getAttribute('data-section');
+          renderSectionNavigation();
+        });
+      });
+
+      // Tabs de día
+      document.getElementById('day-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.day-tab');
+        if (!btn) return;
+        state.selectedDay = btn.getAttribute('data-day');
+        renderDayTabs();
+        renderScheduleAndHistory();
+      });
+
+      document.getElementById('btn-toggle-view').addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'day' ? 'week' : 'day';
+        renderDayTabs();
+        renderScheduleAndHistory();
+      });
+
+      // Acciones sobre filas del cronograma
+      document.getElementById('schedule-container').addEventListener('click', (e) => {
+        const confirmBtn = e.target.closest('[data-confirm-id]');
+        if (confirmBtn) {
+          const id = confirmBtn.getAttribute('data-confirm-id');
+          const act = state.activities.find((a) => a.id === id);
+          if (act) openConfirmModal(act);
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit-id');
+          const act = state.activities.find((a) => a.id === id);
+          if (act) openActivityModal(act);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete-id');
+          state.activities = state.activities.filter((a) => a.id !== id);
+          saveState();
+          renderDayTabs();
+          renderScheduleAndHistory();
+          updateFooterSummary();
+          showToast('Actividad eliminada del horario.');
+          return;
+        }
+
+        const addDayBtn = e.target.closest('[data-add-for-day]');
+        if (addDayBtn) {
+          openActivityModal(null, addDayBtn.getAttribute('data-add-for-day'));
+        }
+      });
+
+      // Borrar registro de bitácora
+      document.getElementById('confirmation-history-list').addEventListener('click', (e) => {
+        const delLog = e.target.closest('[data-delete-log-id]');
+        if (!delLog) return;
+        const logId = delLog.getAttribute('data-delete-log-id');
+        state.logs = state.logs.filter((l) => l.id !== logId);
+        saveState();
+        renderDayTabs();
+        renderScheduleAndHistory();
+        if (state.activeSection === 'estadisticas') renderStatsSection();
+        updateFooterSummary();
+        showToast('Registro eliminado.');
+      });
+
+      // Submit modal de confirmación
+      document.getElementById('btn-close-confirm-modal').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-cancel-confirm').addEventListener('click', closeConfirmModal);
+
+      document.getElementById('confirm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const actId = document.getElementById('confirm-activity-id').value;
+        const act = state.activities.find((a) => a.id === actId);
+        if (!act) return;
+
+        const dtLocal = document.getElementById('confirm-datetime').value;
+        const performedDate = dtLocal ? new Date(dtLocal) : new Date();
+        const note = document.getElementById('confirm-note').value.trim();
+
+        let actualMinutes = Number(act.minutes) || 0;
+        const preachingFlag = isPreachingActivity(act);
+        if (preachingFlag) {
+          const h = Math.max(0, parseInt(document.getElementById('preaching-hours').value, 10) || 0);
+          const m = Math.max(0, Math.min(59, parseInt(document.getElementById('preaching-minutes').value, 10) || 0));
+          actualMinutes = h * 60 + m;
+        }
+
+        const newLog = {
+          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          activityId: act.id,
+          title: act.title,
+          day: act.day,
+          priority: act.priority,
+          scheduledMinutes: Number(act.minutes) || 0,
+          actualMinutes,
+          isPreaching: preachingFlag,
+          performedAt: performedDate.toISOString(),
+          note,
+        };
+
+        state.logs.unshift(newLog);
+        saveState();
+        closeConfirmModal();
+        renderDayTabs();
+        renderScheduleAndHistory();
+        updateFooterSummary();
+        showToast(`Confirmada: ${act.title} (${formatMinutesToHM(actualMinutes)}).`);
+      });
+
+      // Modal rápido de predicación
+      document.getElementById('btn-open-preaching').addEventListener('click', openPreachingQuickModal);
+      document.getElementById('btn-open-preaching-2').addEventListener('click', openPreachingQuickModal);
+      document.getElementById('btn-close-preaching-quick').addEventListener('click', closePreachingQuickModal);
+      document.getElementById('btn-cancel-preaching-quick').addEventListener('click', closePreachingQuickModal);
+
+      document.getElementById('pq-date').addEventListener('change', (e) => {
+        if (e.target.value) {
+          document.getElementById('pq-day').value = getSpanishDayFromDateStr(e.target.value);
+        }
+      });
+
+      document.getElementById('preaching-quick-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateStr = document.getElementById('pq-date').value;
+        const day = document.getElementById('pq-day').value;
+        const h = Math.max(0, parseInt(document.getElementById('pq-hours').value, 10) || 0);
+        const m = Math.max(0, Math.min(59, parseInt(document.getElementById('pq-minutes').value, 10) || 0));
+        const actualMinutes = h * 60 + m;
+        const note = document.getElementById('pq-note').value.trim();
+
+        const [y, mo, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, (mo || 1) - 1, d || 1, 10, 0, 0);
+
+        state.logs.unshift({
+          id: `log-pq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          activityId: 'preaching-quick',
+          title: 'Predicación',
+          day,
+          priority: 'HIGH',
+          scheduledMinutes: actualMinutes,
+          actualMinutes,
+          isPreaching: true,
+          performedAt: dt.toISOString(),
+          note,
+        });
+
+        state.selectedMonth = `${y}-${String(mo).padStart(2, '0')}`;
+        saveState();
+        closePreachingQuickModal();
+        renderScheduleAndHistory();
+        if (state.activeSection === 'estadisticas') renderStatsSection();
+        updateFooterSummary();
+        showToast(`Predicación registrada: ${formatMinutesToHM(actualMinutes)} (${day}).`);
+      });
+
+      // Modal actividad
+      document.getElementById('btn-open-add').addEventListener('click', () => openActivityModal(null, state.selectedDay));
+      document.getElementById('btn-close-activity-modal').addEventListener('click', closeActivityModal);
+      document.getElementById('btn-cancel-activity').addEventListener('click', closeActivityModal);
+
+      document.getElementById('activity-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-activity-id').value.trim();
+        const day = document.getElementById('act-day').value;
+        const priority = document.getElementById('act-priority').value;
+        const timeRange = document.getElementById('act-time-range').value.trim();
+        const minutes = parseInt(document.getElementById('act-minutes').value, 10);
+        const title = document.getElementById('act-title').value.trim();
+        const note = document.getElementById('act-note').value.trim();
+
+        if (!title || !timeRange || Number.isNaN(minutes) || minutes <= 0) return;
+
+        if (editId) {
+          const idx = state.activities.findIndex((a) => a.id === editId);
+          if (idx !== -1) {
+            state.activities[idx] = { ...state.activities[idx], day, priority, timeRange, minutes, title, note };
+            showToast('Actividad actualizada.');
+          }
+        } else {
+          state.activities.push({
+            id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            day,
+            priority,
+            timeRange,
+            minutes,
+            title,
+            note,
+          });
+          showToast('Actividad añadida al horario.');
+        }
+
+        saveState();
+        closeActivityModal();
+        state.selectedDay = day;
+        renderDayTabs();
+        renderScheduleAndHistory();
+        updateFooterSummary();
+      });
+
+      // Restaurar base
+      document.getElementById('btn-reset-schedule').addEventListener('click', () => {
+        state.activities = structuredClone(DEFAULT_ACTIVITIES);
+        saveState();
+        renderDayTabs();
+        renderScheduleAndHistory();
+        updateFooterSummary();
+        showToast('Horario base restaurado.');
+      });
+
+      // Exportar / Importar JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = JSON.stringify({ activities: state.activities, logs: state.logs }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cronograma-joseph-${toDateInputValue(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON exportado.');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed.activities)) state.activities = parsed.activities;
+          if (Array.isArray(parsed.logs)) state.logs = parsed.logs;
+          saveState();
+          renderDayTabs();
+          renderScheduleAndHistory();
+          if (state.activeSection === 'estadisticas') renderStatsSection();
+          updateFooterSummary();
+          showToast('Datos importados correctamente.');
+        } catch {
+          showToast('El archivo JSON no tiene un formato válido.');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // Controles de estadísticas y predicación
+      document.querySelectorAll('.horizon-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.statsHorizon = btn.getAttribute('data-horizon');
+          renderStatsSection();
+        });
+      });
+
+      document.getElementById('filter-priority').addEventListener('change', (e) => {
+        state.priorityFilter = e.target.value;
+        renderStatsSection();
+      });
+
+      document.getElementById('preaching-month-select').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedMonth = e.target.value;
+          renderPreachingModule();
+        }
+      });
+
+      // Controles Asistente IA (Gemini)
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const keyVal = document.getElementById('gemini-api-key').value.trim();
+        state.geminiApiKey = keyVal;
+        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, keyVal);
+        updateGeminiUI();
+        showToast(keyVal ? 'Clave de Gemini guardada localmente.' : 'Clave de Gemini borrada.');
+      });
+
+      document.getElementById('gemini-model-select').addEventListener('change', (e) => {
+        state.geminiModel = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, state.geminiModel);
+        updateGeminiUI();
+      });
+
+      document.querySelectorAll('.sample-prompt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('gemini-prompt-input').value = btn.getAttribute('data-sample-prompt');
+          document.getElementById('gemini-prompt-input').focus();
+        });
+      });
+
+      document.getElementById('gemini-command-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('gemini-prompt-input');
+        const cmd = input.value.trim();
+        if (!cmd) return;
+        await runGeminiScheduleUpdate(cmd);
+        input.value = '';
+      });
+
+      // Redibujar gráfico al cambiar tamaño de pantalla
+      window.addEventListener('resize', () => {
+        if (state.activeSection === 'estadisticas') {
+          renderPreachingModule();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      document.getElementById('current-date-label').textContent = formatSpanishDateTime(new Date());
+      renderSectionNavigation();
+      renderDayTabs();
+      renderScheduleAndHistory();
+      updateFooterSummary();
+      updateGeminiUI();
+    });
+  </script>
+</body>
+</html>
